@@ -41,6 +41,8 @@ star:'<path d="M12 3l2.700 5.600 6.100.9-4.400 4.300 1 6.100L12 17l-5.400 2.900 
 lock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
 trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>'};
 const I=n=>'<svg viewBox="0 0 24 24" aria-hidden="true">'+P[n]+"</svg>";
+// Gemaltes Bild aus bilder.js
+const B=(n,c)=>`<i class="pic ${c||""}" style="background-image:var(--b-s-${n})" aria-hidden="true"></i>`;
 const COLORS=["#d9483b","#d9730d","#b58900","#3f8f3a","#0e8f7e","#1c7ed6","#4b5bd6","#8a4fc7","#c2458f","#6b7280"];
 const FACES=["👩","👨","👧","👦","👶","🧑","👵","👴","🦄","🐻","🐱","🐶","🦊","🐸","🦖","🚀","⚽","🌸"];
 const TASKS=["🧹","🛏️","🪥","🍽️","🧺","🗑️","📚","🎒","🐕","🌱","🎹","🚿","👕","🧸","🥕","⭐"];
@@ -71,12 +73,12 @@ function clean(o){
   const b=CLEAN[o.k](o);
   return b?{...h,...b}:null;
 }
-const fresh=()=>({v:1,me:"",fam:null,seq:0,items:{},dirty:{},demo:false,local:false,wait:false,theme:"auto"});
+const fresh=()=>({v:1,me:"",fam:null,seq:0,items:{},dirty:{},local:false,wait:false,theme:"auto"});
 function cleanState(d){
-  const s=fresh();if(!d||typeof d!=="object")return s;
+  const s=fresh();if(!d||typeof d!=="object"||d.demo)return s; // Beispieldaten aus Version 1.0 verwerfen
   for(const o of Object.values(d.items||{})){const c=clean(o);if(c)s.items[c.id]=c}
   for(const id in d.dirty||{})if(s.items[id])s.dirty[id]=1;
-  s.me=str(d.me,80);s.seq=int(d.seq,0,9e15,0);s.demo=!!d.demo;s.local=!!d.local;s.wait=!!d.wait;
+  s.me=str(d.me,80);s.seq=int(d.seq,0,9e15,0);s.local=!!d.local;s.wait=!!d.wait;
   s.theme=["auto","light","dark"].includes(d.theme)?d.theme:"auto";
   if(d.fam&&typeof d.fam.code==="string")s.fam={code:str(d.fam.code,20),name:str(d.fam.name,60)};
   return s;
@@ -200,24 +202,23 @@ let toastT=0;
 function toast(t){const e=$("#toast");e.textContent=t;e.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>e.hidden=true,3500)}
 function head(t){
   const s=S.fam?Object.keys(S.dirty).length&&net==="ok"?["busy","Wird übertragen"]:net==="ok"?["ok","Alles abgeglichen"]:["off","Keine Verbindung"]:null;
-  return `<div class="head"><div class="grow"><h1>${t}</h1>${S.fam?`<div class="sub">${esc(S.fam.name)}</div>`:""}</div>${s?`<button class="sync ${s[0]}" data-a="sync" aria-label="${s[1]}">${I("cloud")}</button>`:""}</div>`+
-  (S.demo?`<div class="banner"><span class="grow sm">Das sind Beispieldaten zum Ausprobieren.</span><button class="btn s p" data-a="endDemo">Richtig starten</button></div>`:"")+
+  return `<div class="head">${B(TABS.find(x=>x[0]===tab)[2],"m")}<div class="grow"><h1>${t}</h1>${S.fam?`<div class="sub">${esc(S.fam.name)}</div>`:""}</div>${s?`<button class="sync ${s[0]}" data-a="sync" aria-label="${s[1]}">${I("cloud")}</button>`:""}</div>`+
   (updReady?`<div class="banner"><span class="grow sm">Eine neue Version ist da.</span><button class="btn s p" data-a="applyUpd">Jetzt laden</button></div>`:"");
 }
-const ready=()=>S.fam||S.demo||S.local;
+const ready=()=>S.fam||S.local;
 function render(){
   stale=false;
   if(!ready()){$("#nav").hidden=true;$("#app").innerHTML=welcome();return}
-  if(S.wait){$("#nav").hidden=true;$("#app").innerHTML=`<div class="hero"><div class="logo">${I("cloud")}</div><h1>Daten werden geladen</h1><p class="dim" style="margin:.4rem 0 1rem">${esc(S.fam.name)}</p></div><button class="btn" data-a="sync">Erneut versuchen</button>`;return}
+  if(S.wait){$("#nav").hidden=true;$("#app").innerHTML=`<div class="hero">${B("sonne","xl")}<h1>Daten werden geladen</h1><p class="dim" style="margin:.4rem 0 1rem">${esc(S.fam.name)}</p></div><button class="btn" data-a="sync">Erneut versuchen</button>`;return}
   if(!members().length){$("#nav").hidden=true;$("#app").innerHTML=firstMember();return}
   if(S.me&&!get(S.me))S.me="";
   $("#nav").hidden=false;
-  $("#nav div").innerHTML=TABS.map(t=>`<button class="${tab===t[0]?"on":""}" data-a="tab" data-id="${t[0]}">${I(t[2])}${t[1]}</button>`).join("");
+  $("#nav div").innerHTML=TABS.map(t=>`<button class="${tab===t[0]?"on":""}" data-a="tab" data-id="${t[0]}">${B(t[2])}${t[1]}</button>`).join("");
   $("#app").innerHTML={cal:vCal,task:vTask,gift:vGift,list:vList,fam:vFam}[tab]();
 }
-function welcome(){return `<div class="hero"><div class="logo">${I("cal")}</div><h1>JustCalender</h1><p class="dim" style="margin-top:.4rem">Termine, Aufgaben und Belohnungen für die ganze Familie</p></div>
-<div class="btns" style="flex-direction:column"><button class="btn p" data-a="newFam">Neue Familie anlegen</button><button class="btn" data-a="joinFam">Mit Familien-Code beitreten</button><button class="btn" data-a="demo">Erst mit Beispielen ausprobieren</button><button class="btn" data-a="local">Nur auf diesem Handy nutzen</button></div>`}
-function firstMember(){return `<div class="hero"><div class="logo">${I("fam")}</div><h1>Wer gehört dazu?</h1><p class="dim" style="margin-top:.4rem">Fang mit dir selbst an. Weitere Personen kannst du danach unter „Familie“ hinzufügen.</p></div><button class="btn p" data-a="editM">Erste Person anlegen</button>`}
+function welcome(){return `<div class="hero"><img class="fam" src="${BILD.familie}" alt=""><h1>JustCalender</h1><p class="dim" style="margin-top:.4rem">Termine, Aufgaben und Belohnungen für die ganze Familie</p></div>
+<div class="btns" style="flex-direction:column"><button class="btn p" data-a="newFam">Neue Familie anlegen</button><button class="btn" data-a="joinFam">Mit Familien-Code beitreten</button></div>`}
+function firstMember(){return `<div class="hero">${B("fam","xl")}<h1>Wer gehört dazu?</h1><p class="dim" style="margin-top:.4rem">Fang mit dir selbst an. Weitere Personen kannst du danach unter „Familie“ hinzufügen.</p></div><button class="btn p" data-a="editM">Erste Person anlegen</button>`}
 
 /* Kalender */
 const who=()=>`<div class="chips"><button class="chip ${filter?"":"on"}" data-a="filter" data-id="">Alle</button>${members().map(m=>`<button class="chip pc ${filter===m.id?"on":""}" style="--c:${m.color}" data-a="filter" data-id="${m.id}">${av(m)}${esc(m.name)}</button>`).join("")}</div>`;
@@ -238,11 +239,11 @@ function vCal(){
       h+=`<button class="day ${d.getUTCMonth()!==mon[1]?"out":""} ${wday(n)>4?"we":""} ${n===t?"td":""} ${n===sel?"sel":""}" data-a="day" data-id="${n}" aria-label="${dLong(n)}"><span>${d.getUTCDate()}</span><div class="dots">${cols.map(c=>`<i style="--c:${c}"></i>`).join("")}</div></button>`;
     }
     const ev=eventsOn(sel,filter);
-    h+=`</div><div class="row" style="margin-top:1.200rem"><h2 class="grow" style="margin:0">${dLong(sel)}</h2>${sel!==t?`<button class="btn s" data-a="day" data-id="${t}">Heute</button>`:""}</div><div class="list" style="margin-top:.6rem">${ev.length?ev.map(o=>evRow(o,sel)).join(""):empty("🌤️","Keine Termine")}</div>`;
+    h+=`</div><div class="row" style="margin-top:1.200rem"><h2 class="grow" style="margin:0">${dLong(sel)}</h2>${sel!==t?`<button class="btn s" data-a="day" data-id="${t}">Heute</button>`:""}</div><div class="list" style="margin-top:.6rem">${ev.length?ev.map(o=>evRow(o,sel)).join(""):empty(B("sonne"),"Keine Termine")}</div>`;
   }else{
     let any=false;
     for(let n=today();n<today()+30;n++){const ev=eventsOn(n,filter);if(!ev.length)continue;any=true;h+=`<div class="agd ${n===today()?"td":""}">${dLong(n)}</div><div class="list">${ev.map(o=>evRow(o,n)).join("")}</div>`}
-    if(!any)h+=`<div class="box">${empty("🌤️","In den nächsten 30 Tagen steht nichts an")}</div>`;
+    if(!any)h+=`<div class="box">${empty(B("sonne"),"In den nächsten 30 Tagen steht nichts an")}</div>`;
   }
   return h+`<button class="fab" data-a="editE">${I("plus")}Termin</button>`;
 }
@@ -251,10 +252,10 @@ function vCal(){
 function vTask(){
   const ks=kids().sort((a,b)=>(b.id===S.me)-(a.id===S.me));
   let h=head("Aufgaben")+`<div class="mhead"><button class="ic" data-a="tday" data-id="-1" aria-label="Tag zurück">${I("left")}</button><h2>${dLong(day)}</h2><button class="ic" data-a="tday" data-id="1" aria-label="Tag vor">${I("right")}</button></div>`;
-  if(!ks.length)return h+`<div class="box">${empty("🧒","Lege zuerst ein Kind an, dann kannst du Aufgaben verteilen.")}<button class="btn p" data-a="editM" data-role="k">Kind anlegen</button></div>`;
+  if(!ks.length)return h+`<div class="box">${empty(B("task"),"Lege zuerst ein Kind an, dann kannst du Aufgaben verteilen.")}<button class="btn p" data-a="editM" data-role="k">Kind anlegen</button></div>`;
   for(const k of ks){
     const ts=tasksOn(k.id,day),dn=ts.filter(t=>get(doneId(t.id,k.id,day))).length;
-    h+=`<div class="kid" style="--c:${k.color}"><div class="kh">${av(k)}<div class="grow"><div class="b">${esc(k.name)}</div>${ts.length?`<div class="xs dim">${dn} von ${ts.length} erledigt</div><div class="prog"><i style="width:${dn/ts.length*100}%"></i></div>`:""}</div><span class="pts">${I("star")}${points(k.id)}</span></div>`;
+    h+=`<div class="kid" style="--c:${k.color}"><div class="kh">${av(k)}<div class="grow"><div class="b">${esc(k.name)}</div>${ts.length?`<div class="xs dim">${dn} von ${ts.length} erledigt</div><div class="prog"><i style="width:${dn/ts.length*100}%"></i></div>`:""}</div><span class="pts">${B("star")}${points(k.id)}</span></div>`;
     if(!ts.length)h+=`<div class="empty sm">Heute frei</div>`.replace("Heute frei",day===today()?"Heute keine Aufgaben":"Keine Aufgaben an diesem Tag");
     for(const p of PARTS){
       const g=ts.filter(t=>t.part===p[0]);if(!g.length)continue;
@@ -268,14 +269,14 @@ function vTask(){
 /* Punkte und Belohnungen */
 function vGift(){
   const ks=kids();let h=head("Punkte & Belohnungen");
-  if(!ks.length)return h+`<div class="box">${empty("🎁","Lege zuerst ein Kind an, dann kann es Punkte sammeln.")}<button class="btn p" data-a="editM" data-role="k">Kind anlegen</button></div>`;
+  if(!ks.length)return h+`<div class="box">${empty(B("gift"),"Lege zuerst ein Kind an, dann kann es Punkte sammeln.")}<button class="btn p" data-a="editM" data-role="k">Kind anlegen</button></div>`;
   if(!ks.some(k=>k.id===kid))kid=ks.some(k=>k.id===S.me)?S.me:ks[0].id;
   const k=get(kid),pt=points(kid);
   h+=`<div class="chips">${ks.map(m=>`<button class="chip pc ${kid===m.id?"on":""}" style="--c:${m.color}" data-a="kid" data-id="${m.id}">${av(m)}${esc(m.name)}</button>`).join("")}</div>
   <div class="box row">${av(k,"l")}<div class="grow"><div class="big">${pt}</div><div class="dim sm">Punkte zum Einlösen</div></div><button class="btn s" data-a="bonus">Punkte ändern</button></div>
   <h2>Belohnungen</h2>`;
   const rs=all("r").sort((a,b)=>a.cost-b.cost);
-  h+=rs.length?`<div class="rw">${rs.map(r=>`<div class="rcard"><button data-a="editR" data-id="${r.id}" style="text-align:center"><div class="em">${esc(r.emoji||"🎁")}</div><div class="b">${esc(r.title)}</div></button><span class="pts">${I("star")}${r.cost}</span><button class="btn ${pt>=r.cost?"p":""}" data-a="redeem" data-id="${r.id}" ${pt>=r.cost?"":"disabled"}>${pt>=r.cost?"Einlösen":"Noch "+(r.cost-pt)}</button></div>`).join("")}</div>`:`<div class="box">${empty("🎁","Noch keine Belohnungen. Was wünscht sich "+esc(k.name)+"?")}</div>`;
+  h+=rs.length?`<div class="rw">${rs.map(r=>`<div class="rcard"><button data-a="editR" data-id="${r.id}" style="text-align:center"><div class="em">${esc(r.emoji||"🎁")}</div><div class="b">${esc(r.title)}</div></button><span class="pts">${B("star")}${r.cost}</span><button class="btn ${pt>=r.cost?"p":""}" data-a="redeem" data-id="${r.id}" ${pt>=r.cost?"":"disabled"}>${pt>=r.cost?"Einlösen":"Noch "+(r.cost-pt)}</button></div>`).join("")}</div>`:`<div class="box">${empty(B("gift"),"Noch keine Belohnungen. Was wünscht sich "+esc(k.name)+"?")}</div>`;
   const hist=[...all("d").filter(d=>d.who===kid&&d.pts).map(d=>({t:num(d.day)*864e5,n:num(d.day),a:d.pts,e:d.emoji,s:d.title})),...all("p").filter(d=>d.who===kid).map(d=>({t:d.t,n:tNum(d.t),a:d.pts,e:d.pts<0?"➖":"✨",s:d.note||"Extrapunkte",id:d.id})),...all("z").filter(d=>d.who===kid).map(d=>({t:d.t,n:tNum(d.t),a:-d.cost,e:d.emoji,s:d.title,id:d.id}))].sort((a,b)=>b.n-a.n||b.t-a.t).slice(0,30);
   if(hist.length)h+=`<h2>Verlauf</h2><div class="list hist">${hist.map(x=>`<${x.id?`button data-a="undo" data-id="${x.id}"`:"div"} class="item"><span>${esc(x.e||"⭐")}</span><span class="grow">${esc(x.s)}<br><span class="xs dim">${dShort(x.n)}</span></span><span class="${x.a<0?"minus":"plus"}">${x.a>0?"+":""}${x.a}</span></${x.id?"button":"div"}>`).join("")}</div>`;
   return h+`<button class="fab" data-a="editR">${I("plus")}Belohnung</button>`;
@@ -288,12 +289,12 @@ function vList(){
   const l=openList&&get(openList);
   if(!l){
     openList="";const ls=all("l").sort(byName);
-    return head("Listen")+(ls.length?`<div class="list">${ls.map(x=>{const e=entries(x.id),o=e.filter(i=>!i.done).length;return `<button class="item" data-a="openL" data-id="${x.id}"><span style="font-size:1.500rem">${esc(x.emoji||"📝")}</span><span class="grow"><span class="b">${esc(x.name)}</span><br><span class="sm dim">${e.length?o?o+" offen":"Alles erledigt":"Leer"}</span></span>${I("right")}</button>`}).join("")}</div>`:`<div class="box">${empty("🛒","Noch keine Listen")}</div>`)+`<button class="fab" data-a="editL">${I("plus")}Liste</button>`;
+    return head("Listen")+(ls.length?`<div class="list">${ls.map(x=>{const e=entries(x.id),o=e.filter(i=>!i.done).length;return `<button class="item" data-a="openL" data-id="${x.id}"><span style="font-size:1.500rem">${esc(x.emoji||"📝")}</span><span class="grow"><span class="b">${esc(x.name)}</span><br><span class="sm dim">${e.length?o?o+" offen":"Alles erledigt":"Leer"}</span></span>${I("right")}</button>`}).join("")}</div>`:`<div class="box">${empty(B("korb"),"Noch keine Listen")}</div>`)+`<button class="fab" data-a="editL">${I("plus")}Liste</button>`;
   }
   const e=entries(l.id);
   return `<div class="head"><button class="ic" data-a="closeL" aria-label="Zurück">${I("left")}</button><h1 class="grow">${esc(l.emoji)} ${esc(l.name)}</h1><button class="ic" data-a="editL" data-id="${l.id}" aria-label="Liste bearbeiten">${I("edit")}</button></div>
   <form class="add" data-f="addI" style="margin:0 0 .8rem"><input id="iText" maxlength="300" placeholder="Hinzufügen …" autocomplete="off" enterkeyhint="done"><button class="btn p" aria-label="Hinzufügen">${I("plus")}</button></form>
-  ${e.length?`<div class="list">${e.map(i=>`<div class="li ${i.done?"done":""}"><button class="row grow" data-a="tick" data-id="${i.id}"><span class="box2">${I("check")}</span><span class="t grow">${esc(i.text)}</span></button><button class="ic dim" data-a="delI" data-id="${i.id}" aria-label="Löschen">${I("x")}</button></div>`).join("")}</div>`:`<div class="box">${empty("✍️","Schreib oben etwas auf die Liste")}</div>`}
+  ${e.length?`<div class="list">${e.map(i=>`<div class="li ${i.done?"done":""}"><button class="row grow" data-a="tick" data-id="${i.id}"><span class="box2">${I("check")}</span><span class="t grow">${esc(i.text)}</span></button><button class="ic dim" data-a="delI" data-id="${i.id}" aria-label="Löschen">${I("x")}</button></div>`).join("")}</div>`:`<div class="box">${empty(B("list"),"Schreib oben etwas auf die Liste")}</div>`}
   ${e.some(i=>i.done)?`<button class="btn" style="margin-top:1rem" data-a="clearL">Erledigte entfernen</button>`:""}`;
 }
 
@@ -302,7 +303,7 @@ const code=()=>S.fam.code.replace(/(.{4})(?=.)/g,"$1-");
 function vFam(){
   const me=S.me&&get(S.me);
   return head("Familie")+`<div class="list">${members().map(m=>`<button class="item" data-a="editM" data-id="${m.id}">${av(m)}<span class="grow"><span class="b">${esc(m.name)}</span><br><span class="sm dim">${m.role==="k"?"Kind · "+pl(points(m.id)):"Elternteil"}</span></span>${I("edit")}</button>`).join("")}<button class="item b" style="color:var(--main)" data-a="editM">${I("plus")}Person hinzufügen</button></div>
-  <h2>Gemeinsam nutzen</h2>${S.fam?`<div class="box"><p class="sm dim" style="margin-bottom:.6rem">Mit diesem Code treten andere Handys bei. Gib ihn nur deiner Familie, denn wer ihn hat, sieht und ändert alles.</p><div class="code">${esc(code())}</div><div class="btns"><button class="btn p" data-a="share">Code teilen</button><button class="btn" data-a="renameF">Name ändern</button></div></div>`:S.demo?`<div class="box dim">Beim Ausprobieren gibt es keinen Abgleich.</div>`:`<div class="box"><p class="sm dim">Zurzeit liegen alle Daten nur auf diesem Handy.</p><div class="btns"><button class="btn p" data-a="newFam">Familie anlegen</button><button class="btn" data-a="joinFam">Beitreten</button></div></div>`}
+  <h2>Gemeinsam nutzen</h2>${S.fam?`<div class="box"><p class="sm dim" style="margin-bottom:.6rem">Mit diesem Code treten andere Handys bei. Gib ihn nur deiner Familie, denn wer ihn hat, sieht und ändert alles.</p><div class="code">${esc(code())}</div><div class="btns"><button class="btn p" data-a="share">Code teilen</button><button class="btn" data-a="renameF">Name ändern</button></div></div>`:`<div class="box"><p class="sm dim">Zurzeit liegen alle Daten nur auf diesem Handy.</p><div class="btns"><button class="btn p" data-a="newFam">Familie anlegen</button><button class="btn" data-a="joinFam">Beitreten</button></div></div>`}
   <h2>Dieses Handy</h2><div class="list"><button class="item" data-a="pickMe"><span class="grow"><span class="b">Wer benutzt es?</span><br><span class="sm dim">Erinnerungen kommen nur für eigene Termine und Termine der ganzen Familie</span></span>${me?av(me):`<span class="dim">Alle</span>`}</button>
   <button class="item" data-a="setPin"><span class="grow"><span class="b">Eltern-PIN</span><br><span class="sm dim">Schützt Aufgaben, Belohnungen und Punkte vor Änderungen durch Kinder</span></span><span class="dim">${pin()?"An":"Aus"}</span></button>
   <div class="item"><span class="grow b">Aussehen</span><select id="theme" style="width:auto" aria-label="Aussehen">${[["auto","Wie Handy"],["light","Hell"],["dark","Dunkel"]].map(t=>`<option value="${t[0]}" ${S.theme===t[0]?"selected":""}>${t[1]}</option>`).join("")}</select></div></div>
@@ -351,7 +352,7 @@ const redraw=()=>DRAW[F.kind]();
 let openUntil=0,PINF=null;
 function guard(fn){if(!pin()||Date.now()<openUntil)return fn();pinPad("Eltern-PIN eingeben",p=>{if(p!==pin()){toast("Falsche PIN");return false}openUntil=Date.now()+3e5;close();fn();return true})}
 function pinPad(title,fn){PINF={title,fn,v:""};drawPin()}
-function drawPin(){sheet(PINF.title,`<div class="pin">${[0,1,2,3].map(i=>`<i class="${i<PINF.v.length?"f":""}"></i>`).join("")}</div><div class="keys">${[1,2,3,4,5,6,7,8,9].map(n=>`<button data-a="key" data-id="${n}">${n}</button>`).join("")}<span></span><button data-a="key" data-id="0">0</button><button data-a="key" data-id="x" aria-label="Zurück">⌫</button></div>`)}
+function drawPin(){sheet(PINF.title,`<div style="text-align:center">${B("lock","xl")}</div><div class="pin">${[0,1,2,3].map(i=>`<i class="${i<PINF.v.length?"f":""}"></i>`).join("")}</div><div class="keys">${[1,2,3,4,5,6,7,8,9].map(n=>`<button data-a="key" data-id="${n}">${n}</button>`).join("")}<span></span><button data-a="key" data-id="0">0</button><button data-a="key" data-id="x" aria-label="Zurück">⌫</button></div>`)}
 
 /* ---------- Aktionen ---------- */
 function wipe(){const t=S.theme;S=fresh();S.theme=t;lastFull=0;net="ok";filter=kid=openList="";openUntil=0;tab="cal"}
@@ -377,7 +378,7 @@ const A={
     if(!kids().length)return toast("Lege zuerst unter „Familie“ ein Kind an.");
     const t=d.id&&get(d.id);form("t",t?{...t,once:t.date?"1":"0",date:t.date||iso(day),days:t.days}:{title:"",emoji:"⭐",who:kids().length===1?[kids()[0].id]:[],pts:5,once:"0",date:iso(day),days:[0,1,2,3,4,5,6],part:"",from:iso(Math.min(day,today()))})})},
   delT(){const id=F.id;ask("Aufgabe löschen?","Bereits gesammelte Punkte bleiben erhalten.","Löschen",()=>del(id),true)},
-  allT(){const ts=all("t").sort((a,b)=>a.title.localeCompare(b.title,"de"));sheet("Alle Aufgaben",ts.length?`<div class="list">${ts.map(t=>`<button class="item" data-a="editT" data-id="${t.id}"><span style="font-size:1.400rem">${esc(t.emoji)}</span><span class="grow"><span class="b">${esc(t.title)}</span><br><span class="sm dim">${pl(t.pts)} · ${t.date?dShort(num(t.date)):t.days.length===7?"Täglich":t.days.map(i=>WD[i]).join(", ")}</span></span><span class="stack">${people(t.who).map(m=>av(m,"s")).join("")}</span></button>`).join("")}</div>`:empty("🧹","Noch keine Aufgaben"))},
+  allT(){const ts=all("t").sort((a,b)=>a.title.localeCompare(b.title,"de"));sheet("Alle Aufgaben",ts.length?`<div class="list">${ts.map(t=>`<button class="item" data-a="editT" data-id="${t.id}"><span style="font-size:1.400rem">${esc(t.emoji)}</span><span class="grow"><span class="b">${esc(t.title)}</span><br><span class="sm dim">${pl(t.pts)} · ${t.date?dShort(num(t.date)):t.days.length===7?"Täglich":t.days.map(i=>WD[i]).join(", ")}</span></span><span class="stack">${people(t.who).map(m=>av(m,"s")).join("")}</span></button>`).join("")}</div>`:empty(B("task"),"Noch keine Aufgaben"))},
   done(d){
     const t=get(d.id),id=doneId(d.id,d.kid,day);if(!t)return;
     if(day>today())return toast("Dieser Tag kommt erst noch.");
@@ -412,8 +413,6 @@ const A={
     const p=PINF;if(!p.fn(p.v)&&PINF===p){p.v="";drawPin()}
   },
   newFam(){form("nf",{name:""})},joinFam(){form("jf",{code:""})},renameF(){guard(()=>form("rf",{name:S.fam.name}))},
-  local(){S.local=true;save();render()},
-  demo(){demo();render()},endDemo(){wipe();save();render()},
   share(){const t="Komm in unsere Familie bei JustCalender! Unser Familien-Code: "+code();if(NAT)NAT.share(t);else if(navigator.clipboard)navigator.clipboard.writeText(t).then(()=>toast("Code kopiert"),()=>toast("Bitte den Code abschreiben."))},
   backup(){
     const n="JustCalender-"+iso(today())+".json",t=JSON.stringify({app:"JustCalender",items:Object.values(S.items).filter(i=>!i.x)});
@@ -449,22 +448,8 @@ async function net_(fn){
 }
 // Verbindet dieses Handy mit einer Familie. Lokale Einträge werden mitgenommen.
 function enter(c,name,join){
-  if(S.demo)wipe();
   S.fam={code:c,name};S.wait=!!join;S.local=false;S.seq=0;lastFull=0;for(const id in S.items)S.dirty[id]=1;
   save();close();render();
-}
-function demo(){
-  wipe();S.demo=true;const t=today(),mk=(id,k,o)=>{S.items[id]=clean({id,k,u:1,...o})};
-  mk("mA","m",{name:"Mama",emoji:"👩",color:COLORS[4],role:"p"});mk("mB","m",{name:"Papa",emoji:"👨",color:COLORS[5],role:"p"});mk("mC","m",{name:"Lina",emoji:"👧",color:COLORS[8],role:"k"});mk("mD","m",{name:"Ben",emoji:"👦",color:COLORS[1],role:"k"});
-  const ev=(id,o)=>mk(id,"e",{rep:"n",rem:-1,...o});
-  ev("e1",{title:"Zahnarzt",date:iso(t),start:"15:30",stop:"16:15",who:["mC","mA"],place:"Praxis am Markt"});ev("e2",{title:"Fußballtraining",date:iso(t-7),start:"17:00",stop:"18:30",who:["mD"],rep:"w"});ev("e3",{title:"Oma besuchen",date:iso(t+2),allDay:true,who:[]});ev("e4",{title:"Elternabend",date:iso(t+4),start:"19:00",who:["mB"]});ev("e5",{title:"Familienausflug",date:iso(t+8),end:iso(t+10),allDay:true,who:[]});
-  const d=[0,1,2,3,4,5,6];
-  mk("t1","t",{title:"Zähne putzen",emoji:"🪥",who:["mC","mD"],pts:2,days:d,part:"m"});mk("t2","t",{title:"Bett machen",emoji:"🛏️",who:["mC"],pts:5,days:d,part:"m"});mk("t3","t",{title:"Tisch decken",emoji:"🍽️",who:["mD"],pts:5,days:d,part:"a"});mk("t4","t",{title:"Zimmer aufräumen",emoji:"🧹",who:["mC","mD"],pts:10,days:d,part:""});
-  mk(doneId("t2","mC",t),"d",{task:"t2",who:"mC",day:iso(t),pts:5,title:"Bett machen",emoji:"🛏️"});
-  mk("p1","p",{who:"mC",pts:40,note:"Startpunkte",t:Date.now()-864e5});mk("p2","p",{who:"mD",pts:25,note:"Startpunkte",t:Date.now()-864e5});
-  mk("r1","r",{title:"Eis essen",emoji:"🍦",cost:30});mk("r2","r",{title:"Filmabend",emoji:"🎬",cost:60});mk("r3","r",{title:"Schwimmbad",emoji:"🏊",cost:120});
-  mk("l1","l",{name:"Einkauf",emoji:"🛒"});["Milch","Brot","Äpfel"].forEach((x,i)=>mk("i"+i,"i",{list:"l1",text:x,done:i===1,t:i+1}));
-  save();
 }
 
 /* ---------- Ereignisse ---------- */
@@ -491,7 +476,7 @@ let tx=0,ty=0;
 document.addEventListener("touchstart",e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY},{passive:true});
 document.addEventListener("touchend",e=>{const g=e.target.closest&&e.target.closest("#grid"),dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;if(g&&Math.abs(dx)>60&&Math.abs(dx)>2*Math.abs(dy))A.mon({id:dx<0?1:-1})});
 const dark=matchMedia("(prefers-color-scheme:dark)");
-function theme(){const d=S.theme==="dark"||S.theme==="auto"&&dark.matches;document.documentElement.classList.toggle("dark",d);if(NAT)NAT.color(d,d?"#121a1c":"#f4f1ec")}
+function theme(){const d=S.theme==="dark"||S.theme==="auto"&&dark.matches;document.documentElement.classList.toggle("dark",d);if(NAT)NAT.color(d,d?"#081b20":"#f5efea")}
 dark.addEventListener("change",theme);
 window.jcBack=()=>{if(!$("#ov").hidden){close();return true}if(openList){A.closeL();return true}if(ready()&&tab!=="cal"){A.tab({id:"cal"});return true}return false};
 window.jcUpdate=(r,hand)=>{

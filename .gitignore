@@ -2,3 +2,4 @@
 *.jks
 keystore.properties
 .claude/
+/app-icon-vorschau.png

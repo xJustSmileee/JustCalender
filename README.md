@@ -5,6 +5,7 @@ Familienplaner für Android: gemeinsamer Kalender, Aufgaben für Kinder mit Punk
 - `justcalender.update`: unterschriebene Oberfläche, die sich die App selbst holt
 - `projekt/`: Quellcode der Android-App
 - `server/`: Aufbau der Datenbank (Supabase)
+- Die Bilder wurden mit ChatGPT erstellt. `projekt/bilder_bauen.py` macht daraus `bilder.js` und das App-Symbol.
 
 Mehrere Handys teilen sich die Daten über einen geheimen Familien-Code. Wer den Code hat, kann alles sehen und ändern. Der im Quellcode sichtbare Supabase-Schlüssel ist öffentlich und gibt allein keinen Zugriff auf Familiendaten.
 

@@ -49,7 +49,7 @@ try {
     # Alles in eine Seite packen; nur genau diese Skripte dürfen laufen
     $sha = [Security.Cryptography.SHA256]::Create()
     $csp = ''
-    foreach ($n in @('app.js')) {
+    foreach ($n in 'bilder.js', 'app.js') {
         $js = Read-Text "$assets\$n"
         $tag = "<script src=`"$n`"></script>"
         if (-not $html.Contains($tag) -or $js.Contains('</script')) { throw "$n kann nicht eingebaut werden." }
