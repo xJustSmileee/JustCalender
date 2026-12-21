@@ -1,0 +1,4 @@
+/JustCalender.apk
+*.jks
+keystore.properties
+.claude/

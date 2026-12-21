@@ -1,0 +1,19 @@
+﻿JustCalender auf das Handy bringen
+
+1. JustCalender.apk per USB-Kabel in den Ordner "Download" auf dem Handy kopieren.
+2. Auf dem Handy "Eigene Dateien" öffnen, dann Download, dann JustCalender.apk antippen.
+3. Fragt das Handy nach unbekannten Apps: für "Eigene Dateien" erlauben.
+4. "Installieren" antippen (bei einer neuen Version "Aktualisieren").
+
+Fehlt die Datei JustCalender.apk, doppelklicke APK-BAUEN.bat. Sie baut die Datei neu.
+
+Updates: Die App sucht beim Öffnen selbst nach neuen Versionen.
+Nach Änderungen am PC doppelklicke UPDATE-VEROEFFENTLICHEN.bat.
+Nur bei seltenen größeren Umbauten braucht das Handy eine neue APK.
+
+WICHTIG: Kopiere den Ordner C:\AndroidTools\JustCalender-Schluessel auf einen USB-Stick.
+Ohne diesen Schlüssel kannst du die App später nicht aktualisieren.
+Gib ihn niemandem und lade ihn nirgends hoch.
+
+Kommt eine Erinnerung nicht? Handy-Einstellungen > Akku >
+"Nie in Standby versetzte Apps" > JustCalender hinzufügen.
