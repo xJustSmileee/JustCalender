@@ -24,7 +24,7 @@ const dLong=n=>{const t=today(),d=fmt(n,{weekday:"long",day:"numeric",month:"lon
 const localMs=(n,t)=>{const d=new Date(n*864e5),p=t.split(":");return new Date(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate(),+p[0],+p[1]).getTime()};
 const str=(x,m)=>x==null?"":String(x).slice(0,m||200);
 const int=(x,lo,hi,d)=>{const n=Math.round(+x);return Number.isFinite(n)?Math.min(hi,Math.max(lo,n)):d};
-const ids=x=>Array.isArray(x)?x.filter(i=>typeof i==="string").slice(0,40):[];
+const ids=x=>Array.isArray(x)?x.filter(i=>typeof i==="string").slice(0,500):[];
 const pl=n=>n+(Math.abs(n)===1?" Punkt":" Punkte");
 const byName=(a,b)=>a.name.localeCompare(b.name,"de");
 
@@ -35,6 +35,7 @@ gift:'<rect x="3" y="8" width="18" height="5" rx="1.5"/><path d="M5 13v8h14v-8M1
 list:'<path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/>',
 fam:'<circle cx="9" cy="8" r="3.200"/><path d="M3 20c0-3.300 2.700-6 6-6s6 2.700 6 6"/><circle cx="17" cy="9" r="2.500"/><path d="M16 14.200c2.800.1 5 2.500 5 5.800"/>',
 plus:'<path d="M12 5v14M5 12h14"/>',left:'<path d="M15 5l-7 7 7 7"/>',right:'<path d="M9 5l7 7-7 7"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',
+neu:'<path d="M20 11a8 8 0 0 0-14.500-3.500L3 10M4 13a8 8 0 0 0 14.500 3.500L21 14M3 4.500V10h5.500M21 19.500V14h-5.500"/>',
 cloud:'<path d="M7 18.500h10a4 4 0 0 0 .5-8A6 6 0 0 0 6 10a4.300 4.300 0 0 0 1 8.500z"/>',
 edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/>',check:'<path d="M5 12.500l4.500 4.500L19 7"/>',
 star:'<path d="M12 3l2.700 5.600 6.100.9-4.400 4.300 1 6.100L12 17l-5.400 2.900 1-6.100-4.400-4.300 6.100-.9z"/>',
@@ -53,7 +54,7 @@ const REPS=[["n","Nie"],["d","Täglich"],["w","Wöchentlich"],["2w","Alle 2 Woch
 const PARTS=[["m","Morgens"],["t","Tagsüber"],["a","Abends"],["","Jederzeit"]];
 
 /* ---------- Daten ---------- */
-// Einträge: m Person, e Termin, t Aufgabe, d erledigt, r Belohnung, z eingelöst, p Extrapunkte, l Liste, i Listeneintrag, c Familieneinstellung
+// Einträge: m Person, e Termin, t Aufgabe, d erledigt, r Belohnung, z eingelöst, p Extrapunkte, l Liste, i Listeneintrag, c Familieneinstellung, w Warnung an die Eltern
 const CLEAN={
   m:o=>({name:str(o.name,40)||"Ohne Namen",emoji:str(o.emoji,16),color:/^#[0-9a-f]{6}$/i.test(o.color)?o.color:COLORS[9],role:o.role==="k"?"k":"p"}),
   e:o=>okDate(o.date)?{title:str(o.title)||"Termin",date:o.date,end:okDate(o.end)&&o.end>o.date?o.end:"",allDay:!!o.allDay||!okTime(o.start),start:okTime(o.start)?o.start:"",stop:okTime(o.stop)?o.stop:"",who:ids(o.who),rep:REPS.some(r=>r[0]===o.rep)?o.rep:"n",until:okDate(o.until)?o.until:"",ex:Array.isArray(o.ex)?o.ex.filter(okDate):[],rem:int(o.rem,-1,20160,-1),place:str(o.place),note:str(o.note,4000)}:null,
@@ -62,9 +63,10 @@ const CLEAN={
   r:o=>({title:str(o.title)||"Belohnung",emoji:str(o.emoji,16),cost:int(o.cost,1,100000,1)}),
   z:o=>({who:str(o.who,80),title:str(o.title),emoji:str(o.emoji,16),cost:int(o.cost,0,100000,0),t:int(o.t,0,9e15,0)}),
   p:o=>({who:str(o.who,80),pts:int(o.pts,-100000,100000,0),note:str(o.note),t:int(o.t,0,9e15,0)}),
-  l:o=>({name:str(o.name,80)||"Liste",emoji:str(o.emoji,16)}),
+  l:o=>({name:str(o.name,80)||"Liste",emoji:str(o.emoji,16),who:ids(o.who)}),
   i:o=>({list:str(o.list,80),text:str(o.text,300),done:!!o.done,t:int(o.t,0,9e15,0)}),
-  c:o=>({pin:/^\d{4}$/.test(o.pin)?o.pin:""})
+  c:o=>({pin:/^\d{4}$/.test(o.pin)?o.pin:"",may:Object.fromEntries(["task","cal","list","gift"].map(k=>[k,!!(o.may&&o.may[k])]))}),
+  w:o=>({text:str(o.text,300),t:int(o.t,0,9e15,0)})
 };
 function clean(o){
   if(!o||typeof o!=="object"||typeof o.id!=="string"||!/^[\w-]{1,80}$/.test(o.id)||!Object.prototype.hasOwnProperty.call(CLEAN,o.k))return null;
@@ -73,13 +75,14 @@ function clean(o){
   const b=CLEAN[o.k](o);
   return b?{...h,...b}:null;
 }
-const fresh=()=>({v:1,me:"",fam:null,seq:0,items:{},dirty:{},local:false,wait:false,theme:"auto"});
+const fresh=()=>({v:2,me:"",fam:null,seq:0,items:{},dirty:{},local:false,wait:false,theme:"dark",ask:false,tries:[],seen:[]});
 function cleanState(d){
   const s=fresh();if(!d||typeof d!=="object"||d.demo)return s; // Beispieldaten aus Version 1.0 verwerfen
   for(const o of Object.values(d.items||{})){const c=clean(o);if(c)s.items[c.id]=c}
   for(const id in d.dirty||{})if(s.items[id])s.dirty[id]=1;
-  s.me=str(d.me,80);s.seq=int(d.seq,0,9e15,0);s.local=!!d.local;s.wait=!!d.wait;
-  s.theme=["auto","light","dark"].includes(d.theme)?d.theme:"auto";
+  s.me=str(d.me,80);s.seq=int(d.seq,0,9e15,0);s.local=!!d.local;s.wait=!!d.wait;s.ask=!!d.ask;s.tries=Array.isArray(d.tries)?d.tries.filter(Number.isFinite).slice(-10):[];s.seen=ids(d.seen);
+  // Bis Version 1.1 war "auto" voreingestellt, seitdem ist es dunkel
+  s.theme=["auto","light","dark"].includes(d.theme)&&!(d.v===1&&d.theme==="auto")?d.theme:"dark";
   if(d.fam&&typeof d.fam.code==="string")s.fam={code:str(d.fam.code,20),name:str(d.fam.name,60)};
   return s;
 }
@@ -102,6 +105,10 @@ const del=(...x)=>put(...x.filter(id=>S.items[id]).map(id=>({id,k:S.items[id].k,
 const members=()=>all("m").sort((a,b)=>a.role===b.role?byName(a,b):a.role==="p"?-1:1);
 const kids=()=>members().filter(m=>m.role==="k");
 const points=id=>all("d").reduce((s,d)=>s+(d.who===id?d.pts:0),0)+all("p").reduce((s,d)=>s+(d.who===id?d.pts:0),0)-all("z").reduce((s,d)=>s+(d.who===id?d.cost:0),0);
+// Auf dem Handy eines Kindes ist nur sichtbar, was das Kind selbst oder die ganze Familie betrifft
+const kidMe=()=>{const m=S.me&&get(S.me);return m&&m.role==="k"?m:null};
+const mine=o=>{const k=kidMe();return !k||!o.who.length||o.who.includes(k.id)};
+const myKids=()=>{const k=kidMe();return k?[k]:kids()};
 const pin=()=>{const c=get("cfg");return c?c.pin:""};
 
 /* ---------- Kalender-Logik ---------- */
@@ -120,7 +127,7 @@ function occ(e,n){
 // Der 31. fällt in kurzen Monaten auf den letzten Tag
 function sameDay(a,b){const last=new Date(Date.UTC(b.getUTCFullYear(),b.getUTCMonth()+1,0)).getUTCDate();return b.getUTCDate()===Math.min(a.getUTCDate(),last)}
 function eventsOn(n,who){
-  return all("e").filter(e=>!who||!e.who.length||e.who.includes(who)).map(e=>({e,k:occ(e,n)})).filter(o=>o.k!==null)
+  return all("e").filter(mine).filter(e=>!who||!e.who.length||e.who.includes(who)).map(e=>({e,k:occ(e,n)})).filter(o=>o.k!==null)
     .sort((a,b)=>(a.e.allDay?0:1)-(b.e.allDay?0:1)||a.e.start.localeCompare(b.e.start)||a.e.title.localeCompare(b.e.title));
 }
 const tasksOn=(kid,n)=>all("t").filter(t=>t.who.includes(kid)&&(t.date?num(t.date)===n:t.days.includes(wday(n))&&(!t.from||num(t.from)<=n)));
@@ -158,7 +165,7 @@ async function sync(){
       if(r.name&&r.name!==fam.name){fam.name=str(r.name,60);changed=true}
       if(!r.more&&!Object.keys(S.dirty).length)break;
     }
-    if(S.wait){S.wait=false;changed=true}S.seq=cur;if(full)lastFull=Date.now();ok=true;save();
+    if(S.wait){S.wait=false;changed=true}S.seq=cur;if(full)lastFull=Date.now();ok=true;save();warnings();watch();
   }catch(e){
     if(e.message==="unbekannt")toast("Dieser Familien-Code ist nicht mehr gültig.");
   }finally{
@@ -202,9 +209,21 @@ let toastT=0;
 function toast(t){const e=$("#toast");e.textContent=t;e.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>e.hidden=true,3500)}
 function head(t){
   const s=S.fam?Object.keys(S.dirty).length&&net==="ok"?["busy","Wird übertragen"]:net==="ok"?["ok","Alles abgeglichen"]:["off","Keine Verbindung"]:null;
-  return `<div class="head">${B(TABS.find(x=>x[0]===tab)[2],"m")}<div class="grow"><h1>${t}</h1>${S.fam?`<div class="sub">${esc(S.fam.name)}</div>`:""}</div>${s?`<button class="sync ${s[0]}" data-a="sync" aria-label="${s[1]}">${I("cloud")}</button>`:""}</div>`+
+  return `<div class="head">${B(TABS.find(x=>x[0]===tab)[2],"m")}<div class="${tab==="cal"?"ttl":"grow"}"><h1>${t}</h1>${s?`<button class="sub sync ${s[0]}" data-a="sync" aria-label="${s[1]}">${I("cloud")}<span>${esc(S.fam.name)}</span></button>`:""}</div>${tab==="cal"?`<div class="spr"><span id="spr">${esc(spruch())}</span></div><button class="sprb" data-a="spr" aria-label="Neuer Spruch">${I("neu")}</button>`:""}</div>`+
+  (!pin()&&members().length&&kids().length?`<div class="banner"><span class="grow sm">Lege eine Eltern-PIN fest, damit Kinder nichts verändern können.</span><button class="btn s p" data-a="safe">Festlegen</button></div>`:"")+
   (updReady?`<div class="banner"><span class="grow sm">Eine neue Version ist da.</span><button class="btn s p" data-a="applyUpd">Jetzt laden</button></div>`:"");
 }
+// Familiensprüche: erst kommen alle einmal dran, bevor sich einer wiederholt
+let spr="",sprT=0,stapel=[];
+function spruch(neu){
+  if(neu||!spr||Date.now()-sprT>=3e5){
+    if(!stapel.length){stapel=SPRUECHE.filter(x=>x!==spr);for(let i=stapel.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[stapel[i],stapel[j]]=[stapel[j],stapel[i]]}}
+    spr=stapel.pop();sprT=Date.now();
+    const e=$("#spr");if(e)e.textContent=spr;
+  }
+  return spr;
+}
+setInterval(()=>{if(!document.hidden)spruch()},5000);
 const ready=()=>S.fam||S.local;
 function render(){
   stale=false;
@@ -228,15 +247,16 @@ function evRow({e,k},n){
   return `<button class="ev" data-a="editE" data-id="${e.id}" data-n="${k}"><span class="bar" style="--c:${evColor(e)}"></span><span class="tm">${e.allDay?"ganz-<br>tägig":e.start+(e.stop?"<br>"+e.stop:"")}</span><span class="grow"><span class="t">${esc(e.title)}</span>${multi||e.place?`<br><span class="sm dim">${esc([multi,e.place].filter(Boolean).join(" · "))}</span>`:""}</span><span class="stack">${p.map(m=>av(m,"s")).join("")}</span></button>`;
 }
 function vCal(){
-  if(filter&&!get(filter))filter="";
-  let h=head("Kalender")+`<div class="chips"><button class="chip ${mode==="month"?"on":""}" data-a="mode" data-id="month">Monat</button><button class="chip ${mode==="list"?"on":""}" data-a="mode" data-id="list">Nächste 30 Tage</button></div>`+who();
+  if(filter&&(kidMe()||!get(filter)))filter="";
+  let h=head("Kalender")+`<div class="chips"><button class="chip ${mode==="month"?"on":""}" data-a="mode" data-id="month">Monat</button><button class="chip ${mode==="list"?"on":""}" data-a="mode" data-id="list">Nächste 30 Tage</button></div>`+(kidMe()?"":who());
   if(mode==="month"){
     if(!mon){const d=new Date(sel*864e5);mon=[d.getUTCFullYear(),d.getUTCMonth()]}
     const first=Date.UTC(mon[0],mon[1],1)/864e5,start=first-wday(first),t=today();
     h+=`<div class="mhead"><button class="ic" data-a="mon" data-id="-1" aria-label="Vorheriger Monat">${I("left")}</button><h2>${fmt(first,{month:"long",year:"numeric"})}</h2><button class="ic" data-a="mon" data-id="1" aria-label="Nächster Monat">${I("right")}</button></div><div class="grid" id="grid">${WD.map(d=>`<div class="wd">${d}</div>`).join("")}`;
-    for(let i=0;i<42;i++){
-      const n=start+i,d=new Date(n*864e5),cols=[...new Set(eventsOn(n,filter).map(o=>evColor(o.e)))].slice(0,4);
-      h+=`<button class="day ${d.getUTCMonth()!==mon[1]?"out":""} ${wday(n)>4?"we":""} ${n===t?"td":""} ${n===sel?"sel":""}" data-a="day" data-id="${n}" aria-label="${dLong(n)}"><span>${d.getUTCDate()}</span><div class="dots">${cols.map(c=>`<i style="--c:${c}"></i>`).join("")}</div></button>`;
+    const last=Date.UTC(mon[0],mon[1]+1,0)/864e5,cells=Math.ceil((last-start+1)/7)*7;
+    for(let i=0;i<cells;i++){
+      const n=start+i,d=new Date(n*864e5),ev=eventsOn(n,filter),show=ev.length>3?ev.slice(0,2):ev;
+      h+=`<button class="day ${d.getUTCMonth()!==mon[1]?"out":""} ${wday(n)>4?"we":""} ${n===t?"td":""} ${n===sel?"sel":""}" data-a="day" data-id="${n}" aria-label="${esc(dLong(n)+(ev.length?": "+ev.map(o=>o.e.title).join(", "):""))}"><span>${d.getUTCDate()}</span>${show.map(o=>`<i class="${ev.length>2?"one":""}" style="--c:${evColor(o.e)}">${esc(o.e.title)}</i>`).join("")}${ev.length>show.length?`<small>+${ev.length-show.length} mehr</small>`:""}</button>`;
     }
     const ev=eventsOn(sel,filter);
     h+=`</div><div class="row" style="margin-top:1.200rem"><h2 class="grow" style="margin:0">${dLong(sel)}</h2>${sel!==t?`<button class="btn s" data-a="day" data-id="${t}">Heute</button>`:""}</div><div class="list" style="margin-top:.6rem">${ev.length?ev.map(o=>evRow(o,sel)).join(""):empty(B("sonne"),"Keine Termine")}</div>`;
@@ -245,12 +265,12 @@ function vCal(){
     for(let n=today();n<today()+30;n++){const ev=eventsOn(n,filter);if(!ev.length)continue;any=true;h+=`<div class="agd ${n===today()?"td":""}">${dLong(n)}</div><div class="list">${ev.map(o=>evRow(o,n)).join("")}</div>`}
     if(!any)h+=`<div class="box">${empty(B("sonne"),"In den nächsten 30 Tagen steht nichts an")}</div>`;
   }
-  return h+`<button class="fab" data-a="editE">${I("plus")}Termin</button>`;
+  return h+`<button class="fab" data-a="editE">${I(can("cal")?"plus":"lock")}Termin</button>`;
 }
 
 /* Aufgaben */
 function vTask(){
-  const ks=kids().sort((a,b)=>(b.id===S.me)-(a.id===S.me));
+  const ks=myKids();
   let h=head("Aufgaben")+`<div class="mhead"><button class="ic" data-a="tday" data-id="-1" aria-label="Tag zurück">${I("left")}</button><h2>${dLong(day)}</h2><button class="ic" data-a="tday" data-id="1" aria-label="Tag vor">${I("right")}</button></div>`;
   if(!ks.length)return h+`<div class="box">${empty(B("task"),"Lege zuerst ein Kind an, dann kannst du Aufgaben verteilen.")}<button class="btn p" data-a="editM" data-role="k">Kind anlegen</button></div>`;
   for(const k of ks){
@@ -263,33 +283,33 @@ function vTask(){
     }
     h+="</div>";
   }
-  return h+`<button class="btn" data-a="allT">Alle Aufgaben verwalten</button><button class="fab" data-a="editT">${I("plus")}Aufgabe</button>`;
+  return h+(kidMe()?"":`<button class="btn" data-a="allT">Alle Aufgaben verwalten</button>`)+`<button class="fab" data-a="editT">${I(locked()?"lock":"plus")}Aufgabe</button>`;
 }
 
 /* Punkte und Belohnungen */
 function vGift(){
-  const ks=kids();let h=head("Punkte & Belohnungen");
+  const ks=myKids();let h=head("Punkte & Belohnungen");
   if(!ks.length)return h+`<div class="box">${empty(B("gift"),"Lege zuerst ein Kind an, dann kann es Punkte sammeln.")}<button class="btn p" data-a="editM" data-role="k">Kind anlegen</button></div>`;
   if(!ks.some(k=>k.id===kid))kid=ks.some(k=>k.id===S.me)?S.me:ks[0].id;
   const k=get(kid),pt=points(kid);
-  h+=`<div class="chips">${ks.map(m=>`<button class="chip pc ${kid===m.id?"on":""}" style="--c:${m.color}" data-a="kid" data-id="${m.id}">${av(m)}${esc(m.name)}</button>`).join("")}</div>
+  h+=(kidMe()?"":`<div class="chips">${ks.map(m=>`<button class="chip pc ${kid===m.id?"on":""}" style="--c:${m.color}" data-a="kid" data-id="${m.id}">${av(m)}${esc(m.name)}</button>`).join("")}</div>`)+`
   <div class="box row">${av(k,"l")}<div class="grow"><div class="big">${pt}</div><div class="dim sm">Punkte zum Einlösen</div></div><button class="btn s" data-a="bonus">Punkte ändern</button></div>
   <h2>Belohnungen</h2>`;
   const rs=all("r").sort((a,b)=>a.cost-b.cost);
   h+=rs.length?`<div class="rw">${rs.map(r=>`<div class="rcard"><button data-a="editR" data-id="${r.id}" style="text-align:center"><div class="em">${esc(r.emoji||"🎁")}</div><div class="b">${esc(r.title)}</div></button><span class="pts">${B("star")}${r.cost}</span><button class="btn ${pt>=r.cost?"p":""}" data-a="redeem" data-id="${r.id}" ${pt>=r.cost?"":"disabled"}>${pt>=r.cost?"Einlösen":"Noch "+(r.cost-pt)}</button></div>`).join("")}</div>`:`<div class="box">${empty(B("gift"),"Noch keine Belohnungen. Was wünscht sich "+esc(k.name)+"?")}</div>`;
   const hist=[...all("d").filter(d=>d.who===kid&&d.pts).map(d=>({t:num(d.day)*864e5,n:num(d.day),a:d.pts,e:d.emoji,s:d.title})),...all("p").filter(d=>d.who===kid).map(d=>({t:d.t,n:tNum(d.t),a:d.pts,e:d.pts<0?"➖":"✨",s:d.note||"Extrapunkte",id:d.id})),...all("z").filter(d=>d.who===kid).map(d=>({t:d.t,n:tNum(d.t),a:-d.cost,e:d.emoji,s:d.title,id:d.id}))].sort((a,b)=>b.n-a.n||b.t-a.t).slice(0,30);
   if(hist.length)h+=`<h2>Verlauf</h2><div class="list hist">${hist.map(x=>`<${x.id?`button data-a="undo" data-id="${x.id}"`:"div"} class="item"><span>${esc(x.e||"⭐")}</span><span class="grow">${esc(x.s)}<br><span class="xs dim">${dShort(x.n)}</span></span><span class="${x.a<0?"minus":"plus"}">${x.a>0?"+":""}${x.a}</span></${x.id?"button":"div"}>`).join("")}</div>`;
-  return h+`<button class="fab" data-a="editR">${I("plus")}Belohnung</button>`;
+  return h+`<button class="fab" data-a="editR">${I(locked()?"lock":"plus")}Belohnung</button>`;
 }
 const tNum=t=>{const d=new Date(t);return Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5)};
 
 /* Listen */
 const entries=l=>all("i").filter(i=>i.list===l).sort((a,b)=>a.done-b.done||a.t-b.t);
 function vList(){
-  const l=openList&&get(openList);
+  let l=openList&&get(openList);if(l&&!mine(l))l=null;
   if(!l){
-    openList="";const ls=all("l").sort(byName);
-    return head("Listen")+(ls.length?`<div class="list">${ls.map(x=>{const e=entries(x.id),o=e.filter(i=>!i.done).length;return `<button class="item" data-a="openL" data-id="${x.id}"><span style="font-size:1.500rem">${esc(x.emoji||"📝")}</span><span class="grow"><span class="b">${esc(x.name)}</span><br><span class="sm dim">${e.length?o?o+" offen":"Alles erledigt":"Leer"}</span></span>${I("right")}</button>`}).join("")}</div>`:`<div class="box">${empty(B("korb"),"Noch keine Listen")}</div>`)+`<button class="fab" data-a="editL">${I("plus")}Liste</button>`;
+    openList="";const ls=all("l").filter(mine).sort(byName);
+    return head("Listen")+(ls.length?`<div class="list">${ls.map(x=>{const e=entries(x.id),o=e.filter(i=>!i.done).length;return `<button class="item" data-a="openL" data-id="${x.id}"><span style="font-size:1.500rem">${esc(x.emoji||"📝")}</span><span class="grow"><span class="b">${esc(x.name)}</span><br><span class="sm dim">${e.length?o?o+" offen":"Alles erledigt":"Leer"}</span></span><span class="stack">${people(x.who).map(m=>av(m,"s")).join("")}</span>${I("right")}</button>`}).join("")}</div>`:`<div class="box">${empty(B("korb"),"Noch keine Listen")}</div>`)+`<button class="fab" data-a="editL">${I(can("list")?"plus":"lock")}Liste</button>`;
   }
   const e=entries(l.id);
   return `<div class="head"><button class="ic" data-a="closeL" aria-label="Zurück">${I("left")}</button><h1 class="grow">${esc(l.emoji)} ${esc(l.name)}</h1><button class="ic" data-a="editL" data-id="${l.id}" aria-label="Liste bearbeiten">${I("edit")}</button></div>
@@ -302,16 +322,29 @@ function vList(){
 const code=()=>S.fam.code.replace(/(.{4})(?=.)/g,"$1-");
 function vFam(){
   const me=S.me&&get(S.me);
+  if(kidMe())return head("Familie")+`<div class="box row">${av(me,"l")}<div class="grow"><div class="b">${esc(me.name)}</div><div class="sm dim">${pl(points(me.id))}</div></div></div>
+  <h2>Für Eltern</h2><div class="list"><button class="item" data-a="safe">${B("lock","m")}<span class="grow b">Kindersicherung</span></button><button class="item" data-a="pickMe"><span class="grow b">Wer benutzt dieses Handy?</span></button>${NAT?`<button class="item" data-a="checkUpd"><span class="grow b">Nach neuer Version suchen</span></button>`:""}<button class="item" data-a="leave" style="color:var(--bad)"><span class="grow b">Familie auf diesem Handy verlassen</span></button></div>
+  <p class="dim xs" style="text-align:center;margin-top:1rem">JustCalender ${esc(VERSION)}</p>`;
   return head("Familie")+`<div class="list">${members().map(m=>`<button class="item" data-a="editM" data-id="${m.id}">${av(m)}<span class="grow"><span class="b">${esc(m.name)}</span><br><span class="sm dim">${m.role==="k"?"Kind · "+pl(points(m.id)):"Elternteil"}</span></span>${I("edit")}</button>`).join("")}<button class="item b" style="color:var(--main)" data-a="editM">${I("plus")}Person hinzufügen</button></div>
-  <h2>Gemeinsam nutzen</h2>${S.fam?`<div class="box"><p class="sm dim" style="margin-bottom:.6rem">Mit diesem Code treten andere Handys bei. Gib ihn nur deiner Familie, denn wer ihn hat, sieht und ändert alles.</p><div class="code">${esc(code())}</div><div class="btns"><button class="btn p" data-a="share">Code teilen</button><button class="btn" data-a="renameF">Name ändern</button></div></div>`:`<div class="box"><p class="sm dim">Zurzeit liegen alle Daten nur auf diesem Handy.</p><div class="btns"><button class="btn p" data-a="newFam">Familie anlegen</button><button class="btn" data-a="joinFam">Beitreten</button></div></div>`}
+  <h2>Gemeinsam nutzen</h2>${S.fam?`<div class="box"><p class="sm dim" style="margin-bottom:.6rem">Mit diesem Code treten andere Handys bei. Gib ihn nur deiner Familie, denn wer ihn hat, sieht und ändert alles.</p>${locked()?`<div class="btns"><button class="btn" data-a="showCode">${I("lock")}Code zeigen</button></div>`:`<div class="code">${esc(code())}</div><div class="btns"><button class="btn p" data-a="share">Code teilen</button><button class="btn" data-a="renameF">Name ändern</button></div>`}</div>`:`<div class="box"><p class="sm dim">Zurzeit liegen alle Daten nur auf diesem Handy.</p><div class="btns"><button class="btn p" data-a="newFam">Familie anlegen</button><button class="btn" data-a="joinFam">Beitreten</button></div></div>`}
   <h2>Dieses Handy</h2><div class="list"><button class="item" data-a="pickMe"><span class="grow"><span class="b">Wer benutzt es?</span><br><span class="sm dim">Erinnerungen kommen nur für eigene Termine und Termine der ganzen Familie</span></span>${me?av(me):`<span class="dim">Alle</span>`}</button>
-  <button class="item" data-a="setPin"><span class="grow"><span class="b">Eltern-PIN</span><br><span class="sm dim">Schützt Aufgaben, Belohnungen und Punkte vor Änderungen durch Kinder</span></span><span class="dim">${pin()?"An":"Aus"}</span></button>
-  <div class="item"><span class="grow b">Aussehen</span><select id="theme" style="width:auto" aria-label="Aussehen">${[["auto","Wie Handy"],["light","Hell"],["dark","Dunkel"]].map(t=>`<option value="${t[0]}" ${S.theme===t[0]?"selected":""}>${t[1]}</option>`).join("")}</select></div></div>
+  <button class="item" data-a="safe">${B("lock","m")}<span class="grow"><span class="b">Kindersicherung</span><br><span class="sm dim">Was Kinder dürfen, Eltern-PIN und Warnungen</span></span><span class="dim">${pin()?"An":"Aus"}</span></button>
+  <div class="item"><span class="grow b">Aussehen</span><select id="theme" style="width:auto" aria-label="Aussehen">${[["dark","Dunkel"],["light","Hell"],["auto","Wie Handy"]].map(t=>`<option value="${t[0]}" ${S.theme===t[0]?"selected":""}>${t[1]}</option>`).join("")}</select></div></div>
   <h2>Daten</h2><div class="list"><button class="item" data-a="backup"><span class="grow b">Sicherung speichern</span></button><button class="item" data-a="restore"><span class="grow b">Sicherung laden</span></button>${NAT?`<button class="item" data-a="checkUpd"><span class="grow b">Nach neuer Version suchen</span></button>`:""}<button class="item" data-a="leave" style="color:var(--bad)"><span class="grow b">${S.fam?"Familie auf diesem Handy verlassen":"Alle Daten löschen"}</span></button></div>
   <p class="dim xs" style="text-align:center;margin-top:1rem">JustCalender ${esc(VERSION)}</p>`;
 }
 
 /* ---------- Fenster ---------- */
+let pickOk=false;
+function pickSheet(ok){pickOk=ok||!locked();sheet("Wer benutzt dieses Handy?",`<p class="sm dim" style="margin-bottom:.8rem">Auf Handys von Kindern und auf gemeinsamen Geräten braucht jede Änderung die Eltern-PIN.</p><div class="list">${members().map(m=>`<button class="item" data-a="me" data-id="${m.id}">${av(m)}<span class="grow"><span class="b">${esc(m.name)}</span><br><span class="sm dim">${m.role==="k"?"Kind":"Elternteil"}</span></span>${S.me===m.id?I("check"):""}</button>`).join("")}<button class="item" data-a="me" data-id=""><span class="grow b">Gemeinsames Gerät</span>${S.me?"":I("check")}</button></div>`)}
+function safeSheet(){
+  if(!pin())return newPin(safeSheet);
+  const sw=(on,a,t,k)=>`<button class="item" data-a="${a}" data-k="${k||""}" role="switch" aria-checked="${!!on}"><span class="grow b">${t}</span><span class="sw ${on?"on":""}"></span></button>`,ws=isParent()?all("w").sort((a,b)=>b.t-a.t).slice(0,5):[];
+  sheet("Kindersicherung",`<p class="sm dim">Kinder sehen auf ihrem Handy nur, was für sie oder die ganze Familie ist, und können nichts ändern. Hier erlaubst du, was ohne PIN geht:</p><div class="list" style="margin-top:.7rem">${MAY.map(m=>sw(may()[m[0]],"perm",m[1],m[0])).join("")}</div>
+  ${isParent()?`${lab("Dieses Handy")}<div class="list">${sw(S.ask,"askHere","Auch hier nach der PIN fragen")}</div>`:""}
+  <div class="btns"><button class="btn" data-a="setPin">PIN ändern</button></div>
+  ${isParent()?`${lab("Warnungen")}<p class="sm dim">Wird die PIN mehr als 5-mal in 10 Minuten falsch eingegeben, bekommen Eltern eine Nachricht. Das Kind sieht davon nichts.</p>${NAT&&!NAT.watch?`<p class="sm" style="margin-top:.5rem">Damit die Warnung auch bei geschlossener App kommt, installiere bitte einmal die neue APK.</p>`:""}${ws.length?`<div class="list" style="margin-top:.6rem">${ws.map(w=>`<div class="item sm"><span class="grow">${dShort(tNum(w.t))}: ${esc(w.text)}</span></div>`).join("")}</div>`:""}`:""}`);
+}
 let F=null; // Zustand des offenen Formulars
 function sheet(title,body){const y=$(".sheet")?$(".sheet").scrollTop:0,o=$("#ov");o.innerHTML=`<div class="sheet" role="dialog" aria-label="${esc(title)}"><div class="sh"><h2>${esc(title)}</h2><button class="ic" data-a="close" aria-label="Schließen">${I("x")}</button></div>${body}</div>`;o.hidden=false;document.body.classList.add("lock");$(".sheet").scrollTop=y}
 function close(){$("#ov").hidden=true;$("#ov").innerHTML="";document.body.classList.remove("lock");F=null;if(stale)render()}
@@ -338,28 +371,56 @@ const DRAW={
     ${F.once==="1"?inp("date","date","required"):`<div class="chips w">${WD.map((d,i)=>`<button type="button" class="chip ${F.days.includes(i)?"on":""}" data-a="fd" data-id="${i}">${d}</button>`).join("")}</div>`}${lab("Tageszeit")}${pick("part",PARTS,F.part)}${foot("delT")}`)},
   r(){sheet(F.id?"Belohnung bearbeiten":"Neue Belohnung",`<form data-f="r">${lab("Belohnung")}${inp("title","text",'maxlength="200" placeholder="z. B. Eis essen gehen"')}${lab("Symbol")}${emos(GIFTS,F.emoji)}${lab("Kostet Punkte")}${inp("cost","number",'min="1" max="100000" inputmode="numeric" required')}${foot("delR")}`)},
   m(){sheet(F.id?"Person bearbeiten":"Neue Person",`<form data-f="m">${lab("Name")}${inp("name","text",'maxlength="40"')}${lab("Rolle")}${pick("role",[["p","Elternteil"],["k","Kind"]],F.role)}${lab("Bild")}${emos(FACES,F.emoji)}${lab("Farbe")}<div class="cols">${COLORS.map((c,i)=>`<button type="button" class="${F.color===c?"on":""}" style="--c:${c}" data-a="fs" data-k="color" data-val="${c}" aria-label="Farbe ${i+1}"></button>`).join("")}</div>${foot("delM")}`)},
-  l(){sheet(F.id?"Liste bearbeiten":"Neue Liste",`<form data-f="l">${lab("Name")}${inp("name","text",'maxlength="80" placeholder="z. B. Einkauf"')}${lab("Symbol")}${emos(LISTS,F.emoji)}${foot("delL")}`)},
+  l(){sheet(F.id?"Liste bearbeiten":"Neue Liste",`<form data-f="l">${lab("Name")}${inp("name","text",'maxlength="80" placeholder="z. B. Einkauf"')}${lab("Symbol")}${emos(LISTS,F.emoji)}${lab("Für wen? (niemand ausgewählt = ganze Familie)")}${whoPick(members())}<p class="sm dim" style="margin-top:.5rem">Kinder sehen auf ihrem Handy nur Listen, die für sie oder die ganze Familie sind.</p>${foot("delL")}`)},
   p(){sheet("Punkte ändern",`<form data-f="p">${pick("sign",[["1","Dazugeben"],["-1","Abziehen"]],F.sign)}${lab("Wie viele Punkte?")}${inp("pts","number",'min="1" max="100000" inputmode="numeric" required')}${lab("Wofür?")}${inp("note","text",'maxlength="200"')}${foot()}`)},
-  nf(){sheet("Neue Familie",`<form data-f="nf">${lab("Name der Familie")}${inp("name","text",'maxlength="60" placeholder="z. B. Familie Sommer"')}<p class="sm dim" style="margin-top:.8rem">Die Daten werden auf einem Server in Frankfurt gespeichert, damit alle Handys sie sehen.</p>${busyBtn("Anlegen")}</form>`)},
+  nf(){sheet("Neue Familie",`<form data-f="nf">${lab("Name der Familie")}${inp("name","text",'maxlength="60" placeholder="z. B. Familie Sommer"')}${pin()?"":`<div class="two"><div>${lab("Eltern-PIN (4 Ziffern)")}${inp("p1","text",PINA)}</div><div>${lab("PIN wiederholen")}${inp("p2","text",PINA)}</div></div><p class="sm dim" style="margin-top:.5rem">Damit schützt du die App vor Änderungen durch Kinder. Verrate sie ihnen nicht.</p>`}<p class="sm dim" style="margin-top:.8rem">Die Daten werden auf einem Server in Frankfurt gespeichert, damit alle Handys sie sehen.</p>${busyBtn("Anlegen")}</form>`)},
   jf(){sheet("Familie beitreten",`<form data-f="jf">${lab("Familien-Code")}${inp("code","text",'maxlength="20" autocapitalize="characters" autocomplete="off" placeholder="XXXX-XXXX-XXXX"')}<p class="sm dim" style="margin-top:.8rem">Den Code findet ihr auf dem ersten Handy unter „Familie“.</p>${busyBtn("Beitreten")}</form>`)},
   rf(){sheet("Name der Familie",`<form data-f="rf">${lab("Name")}${inp("name","text",'maxlength="60"')}${busyBtn("Speichern")}</form>`)}
 };
+const PINA='class="geheim" inputmode="numeric" maxlength="4" autocomplete="off"';
 const busyBtn=t=>`<div class="btns"><button class="btn p" ${F.busy?"disabled":""}>${F.busy?"Einen Moment …":t}</button></div>`;
 function form(kind,o){F={kind,...o};DRAW[kind]()}
 const redraw=()=>DRAW[F.kind]();
 
-/* Eltern-PIN */
-let openUntil=0,PINF=null;
-function guard(fn){if(!pin()||Date.now()<openUntil)return fn();pinPad("Eltern-PIN eingeben",p=>{if(p!==pin()){toast("Falsche PIN");return false}openUntil=Date.now()+3e5;close();fn();return true})}
+/* ---------- Kindersicherung ---------- */
+// Gesperrt sind Handys von Kindern und gemeinsame Geräte. Eltern-Handys nur, wenn sie es selbst einschalten.
+const MAY=[["task","Eigene Aufgaben abhaken"],["cal","Termine eintragen und ändern"],["list","Listen bearbeiten"],["gift","Belohnungen einlösen"]];
+const may=()=>{const c=get("cfg");return c?c.may:{}};
+const isParent=()=>{const m=S.me&&get(S.me);return !!m&&m.role==="p"};
+// Solange noch niemand angelegt ist, gibt es nichts zu schützen
+const locked=()=>!!pin()&&members().length>0&&(!isParent()||S.ask);
+const can=p=>!locked()||!!may()[p];
+const setCfg=ch=>put({id:"cfg",k:"c",pin:pin(),may:may(),...ch});
+// Jede PIN-Eingabe gilt nur für die eine Aktion
+function guard(fn){if(!locked())return fn();pinPad("Eltern-PIN eingeben",p=>{if(p!==pin()){wrong();toast("Falsche PIN");return false}S.tries=[];save();close();fn();return true})}
+const allow=(p,fn)=>can(p)?fn():guard(fn);
+// Mehr als 5 falsche Eingaben in 10 Minuten: Eltern werden gewarnt, hier ist davon nichts zu sehen
+function wrong(){
+  const now=Date.now();S.tries=S.tries.filter(t=>t<=now&&now-t<6e5);S.tries.push(now);
+  if(S.tries.length<=5)return save();
+  S.tries=[];const m=S.me&&get(S.me),d=new Date(now);
+  put({id:uid(),k:"w",t:now,text:(m?"Auf dem Handy von "+m.name:"Auf einem gemeinsamen Gerät")+" wurde um "+pad(d.getHours())+":"+pad(d.getMinutes())+" Uhr mehrmals eine falsche Eltern-PIN eingegeben."});
+}
+// Eltern-Handys: neue Warnungen melden und im Hintergrund weiter danach schauen
+function warnings(){
+  if(!isParent())return;
+  const neu=all("w").filter(w=>!S.seen.includes(w.id));if(!neu.length)return;
+  S.seen=all("w").map(w=>w.id);save();
+  for(const w of neu)if(NAT&&NAT.warn)NAT.warn(w.id,w.text);else toast(w.text);
+}
+function watch(){if(NAT&&NAT.watch)NAT.watch(S.fam&&isParent()?JSON.stringify({code:S.fam.code,seq:S.seq}):"")}
+function newPin(fn){pinPad("Neue Eltern-PIN (4 Ziffern)",a=>{pinPad("PIN wiederholen",b=>{if(a!==b){toast("Die PINs sind verschieden.");return false}close();setCfg({pin:a});toast("PIN gespeichert");if(fn)fn();return true});return true})}
+let PINF=null;
 function pinPad(title,fn){PINF={title,fn,v:""};drawPin()}
 function drawPin(){sheet(PINF.title,`<div style="text-align:center">${B("lock","xl")}</div><div class="pin">${[0,1,2,3].map(i=>`<i class="${i<PINF.v.length?"f":""}"></i>`).join("")}</div><div class="keys">${[1,2,3,4,5,6,7,8,9].map(n=>`<button data-a="key" data-id="${n}">${n}</button>`).join("")}<span></span><button data-a="key" data-id="0">0</button><button data-a="key" data-id="x" aria-label="Zurück">⌫</button></div>`)}
 
 /* ---------- Aktionen ---------- */
-function wipe(){const t=S.theme;S=fresh();S.theme=t;lastFull=0;net="ok";filter=kid=openList="";openUntil=0;tab="cal"}
+function wipe(){const t=S.theme;S=fresh();S.theme=t;lastFull=0;net="ok";filter=kid=openList="";tab="cal"}
 const A={
   close,yes(){const f=yes;close();f()},
   tab(d){tab=d.id;openList="";if(tab==="task")day=today();render();scrollTo(0,0)},
   sync(){lastFull=0;sync().then(()=>toast(net==="ok"?"Alles ist auf dem neuesten Stand.":"Keine Verbindung. Änderungen werden später übertragen."))},
+  spr(){spruch(true)},
   mode(d){mode=d.id;render()},filter(d){filter=d.id;render()},
   day(d){sel=+d.id;mon=null;render()},
   mon(d){const x=new Date(Date.UTC(mon[0],mon[1]+ +d.id,1));mon=[x.getUTCFullYear(),x.getUTCMonth()];render()},
@@ -367,7 +428,13 @@ const A={
   fs(d){F[d.k]=d.val;redraw()},ft(d){F[d.k]=!F[d.k];if(F.kind==="e"&&!F.allDay&&!F.start)F.start="09:00";redraw()},
   fw(d){F.who=F.who.includes(d.id)?F.who.filter(x=>x!==d.id):[...F.who,d.id];redraw()},
   fd(d){const n=+d.id;F.days=F.days.includes(n)?F.days.filter(x=>x!==n):[...F.days,n].sort();redraw()},
-  editE(d){const e=d.id&&get(d.id);form("e",e?{...e,occN:+d.n}:{title:"",date:iso(mode==="month"?sel:today()),end:"",allDay:false,start:"09:00",stop:"",who:filter?[filter]:[],rep:"n",until:"",ex:[],rem:-1,place:"",note:""})},
+  editE(d){
+    const e=d.id&&get(d.id);if(!e||can("cal"))return allow("cal",()=>A.openE(d));
+    const p=people(e.who),zeit=e.allDay?"Ganztägig":e.start+(e.stop?" bis "+e.stop:"")+" Uhr";
+    sheet(e.title,`<p class="b">${dLong(+d.n)}</p><p>${zeit}</p>${e.place?`<p style="margin-top:.6rem">📍 ${esc(e.place)}</p>`:""}${e.note?`<p class="pre" style="margin-top:.6rem">${esc(e.note)}</p>`:""}<p class="dim" style="margin-top:.6rem">${p.length?esc(p.map(m=>m.name).join(", ")):"Ganze Familie"}</p><div class="btns"><button class="btn" data-a="askE" data-id="${e.id}" data-n="${+d.n}">${I("lock")}Ändern</button></div>`);
+  },
+  askE(d){guard(()=>A.openE(d))},
+  openE(d){const e=d.id&&get(d.id);form("e",e?{...e,occN:+d.n}:{title:"",date:iso(mode==="month"?sel:today()),end:"",allDay:false,start:"09:00",stop:"",who:filter?[filter]:kidMe()?[S.me]:[],rep:"n",until:"",ex:[],rem:-1,place:"",note:""})},
   delE(){
     const e=get(F.id),n=F.occN;if(!e)return close();
     if(e.rep==="n")return ask("Termin löschen?",esc(e.title),"Löschen",()=>del(e.id),true);
@@ -383,39 +450,49 @@ const A={
     const t=get(d.id),id=doneId(d.id,d.kid,day);if(!t)return;
     if(day>today())return toast("Dieser Tag kommt erst noch.");
     const undo=()=>del(id),mark=()=>{put({id,k:"d",task:t.id,who:d.kid,day:iso(day),pts:t.pts,title:t.title,emoji:t.emoji});if(t.pts)toast("Super! +"+pl(t.pts))};
-    if(get(id))undo();else if(day<today())guard(mark);else mark();
+    const f=get(id)?undo:mark;
+    // Freigegeben ist nur Heutiges, auf dem eigenen Handy nur die eigenen Aufgaben
+    if(day===today()&&(!S.me||S.me===d.kid))allow("task",f);else guard(f);
   },
   editR(d){guard(()=>{const r=d.id&&get(d.id);form("r",r?{...r}:{title:"",emoji:"🎁",cost:50})})},
   delR(){const id=F.id;ask("Belohnung löschen?","Bereits eingelöste Belohnungen bleiben im Verlauf.","Löschen",()=>del(id),true)},
-  redeem(d){const r=get(d.id),k=get(kid);if(!r||!k)return;guard(()=>ask("Einlösen?",`${esc(k.name)} bekommt „${esc(r.title)}“ für ${pl(r.cost)}.`,"Einlösen",()=>{if(points(k.id)<r.cost)return toast("Dafür reichen die Punkte nicht mehr.");put({id:uid(),k:"z",who:k.id,title:r.title,emoji:r.emoji,cost:r.cost,t:Date.now()});toast("Viel Spaß, "+k.name+"! 🎉")}))},
+  redeem(d){const r=get(d.id),k=get(kid);if(!r||!k)return;(S.me&&S.me!==k.id?guard:f=>allow("gift",f))(()=>ask("Einlösen?",`${esc(k.name)} bekommt „${esc(r.title)}“ für ${pl(r.cost)}.`,"Einlösen",()=>{if(points(k.id)<r.cost)return toast("Dafür reichen die Punkte nicht mehr.");put({id:uid(),k:"z",who:k.id,title:r.title,emoji:r.emoji,cost:r.cost,t:Date.now()});toast("Viel Spaß, "+k.name+"! 🎉")}))},
   bonus(){guard(()=>form("p",{sign:"1",pts:5,note:""}))},
   undo(d){guard(()=>ask("Eintrag zurücknehmen?","Die Punkte werden entsprechend angepasst.","Zurücknehmen",()=>del(d.id),true))},
   openL(d){openList=d.id;render();scrollTo(0,0)},closeL(){openList="";render()},
-  editL(d){const l=d.id&&get(d.id);form("l",l?{...l}:{name:"",emoji:"🛒"})},
+  editL(d){allow("list",()=>{const l=d.id&&get(d.id);form("l",l?{...l,who:l.who.filter(get)}:{name:"",emoji:"🛒",who:kidMe()?[S.me]:[]})})},
   delL(){const id=F.id;ask("Liste löschen?","Alle Einträge darauf werden mitgelöscht.","Löschen",()=>{openList="";del(id,...entries(id).map(i=>i.id))},true)},
-  tick(d){const i=get(d.id);if(i)put({...i,done:!i.done})},delI(d){del(d.id)},
-  clearL(){del(...entries(openList).filter(i=>i.done).map(i=>i.id))},
+  tick(d){allow("list",()=>{const i=get(d.id);if(i)put({...i,done:!i.done})})},delI(d){allow("list",()=>del(d.id))},
+  clearL(){allow("list",()=>del(...entries(openList).filter(i=>i.done).map(i=>i.id)))},
   editM(d){guard(()=>{const m=d.id&&get(d.id),used=members().map(x=>x.color);form("m",m?{...m}:{name:"",emoji:d.role==="k"?"👧":"👩",role:d.role||"p",color:COLORS.find(c=>!used.includes(c))||COLORS[0]})})},
   delM(){const m=get(F.id);if(members().length<2)return toast("Mindestens eine Person muss bleiben.");
     ask("Person entfernen?",`${esc(m.name)} wird aus Terminen und Aufgaben entfernt. Aufgaben und Termine nur für diese Person werden gelöscht.`,"Entfernen",()=>{
       const ch=[{id:m.id,k:"m",x:true}];
       for(const o of [...all("e"),...all("t")])if(o.who.includes(m.id)){const w=o.who.filter(x=>x!==m.id);ch.push(w.length?{...o,who:w}:{id:o.id,k:o.k,x:true})}
+      for(const o of all("l"))if(o.who.includes(m.id)&&o.who.length>1)ch.push({...o,who:o.who.filter(x=>x!==m.id)});
       put(...ch)},true)},
-  pickMe(){sheet("Wer benutzt dieses Handy?",`<div class="list"><button class="item" data-a="me" data-id=""><span class="grow b">Alle zusammen</span>${S.me?"":I("check")}</button>${members().map(m=>`<button class="item" data-a="me" data-id="${m.id}">${av(m)}<span class="grow b">${esc(m.name)}</span>${S.me===m.id?I("check"):""}</button>`).join("")}</div>`)},
-  me(d){S.me=d.id;save();close();render();alarms()},
-  setPin(){guard(()=>{
-    const neu=()=>pinPad("Neue PIN mit 4 Ziffern",a=>{pinPad("PIN wiederholen",b=>{if(a!==b){toast("Die PINs sind verschieden.");return false}close();openUntil=0;put({id:"cfg",k:"c",pin:a});toast("PIN gespeichert");return true});return true});
-    if(!pin())return neu();
-    ask("PIN ausschalten?","Danach können alle Aufgaben, Belohnungen und Punkte ändern.","Ausschalten",()=>put({id:"cfg",k:"c",pin:""}),true)})},
+  pickMe(){if(S.me)guard(()=>pickSheet(true));else pickSheet(false)},
+  me(d){
+    const m=d.id&&get(d.id),set=()=>{S.me=d.id;filter=openList=kid="";S.seen=all("w").map(w=>w.id);save();close();render();alarms();watch()};
+    if(m&&m.role==="k"){if(!pin())return newPin(set);return set()}
+    if(pickOk)set();else guard(set);
+  },
+  setPin(){guard(()=>newPin())},
+  safe(){guard(safeSheet)},
+  perm(d){const m={...may()};m[d.k]=!m[d.k];setCfg({may:m});safeSheet()},
+  askHere(){S.ask=!S.ask;save();safeSheet()},
+  showCode(){guard(()=>sheet("Familien-Code",`<div class="code">${esc(code())}</div><div class="btns"><button class="btn p" data-a="shareNow">Code teilen</button></div>`))},
   key(d){
     if(d.id==="x")PINF.v=PINF.v.slice(0,-1);else if(PINF.v.length<4)PINF.v+=d.id;
     if(PINF.v.length<4)return drawPin();
     const p=PINF;if(!p.fn(p.v)&&PINF===p){p.v="";drawPin()}
   },
-  newFam(){form("nf",{name:""})},joinFam(){form("jf",{code:""})},renameF(){guard(()=>form("rf",{name:S.fam.name}))},
-  share(){const t="Komm in unsere Familie bei JustCalender! Unser Familien-Code: "+code();if(NAT)NAT.share(t);else if(navigator.clipboard)navigator.clipboard.writeText(t).then(()=>toast("Code kopiert"),()=>toast("Bitte den Code abschreiben."))},
-  backup(){
-    const n="JustCalender-"+iso(today())+".json",t=JSON.stringify({app:"JustCalender",items:Object.values(S.items).filter(i=>!i.x)});
+  newFam(){form("nf",{name:"",p1:"",p2:""})},joinFam(){form("jf",{code:""})},renameF(){guard(()=>form("rf",{name:S.fam.name}))},
+  share(){guard(A.shareNow)},
+  shareNow(){const t="Komm in unsere Familie bei JustCalender! Unser Familien-Code: "+code();if(NAT)NAT.share(t);else if(navigator.clipboard)navigator.clipboard.writeText(t).then(()=>toast("Code kopiert"),()=>toast("Bitte den Code abschreiben."))},
+  backup(){guard(A.backupNow)},
+  backupNow(){
+    const n="JustCalender-"+iso(today())+".json",t=JSON.stringify({app:"JustCalender",items:Object.values(S.items).filter(i=>!i.x&&i.k!=="c"&&i.k!=="w")});
     if(NAT){const p=NAT.backup(n,t);return toast(p?"Gespeichert: "+p:"Sicherung fehlgeschlagen")}
     const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([t],{type:"application/json"}));a.download=n;a.click()},
   restore(){guard(()=>$("#file").click())},
@@ -432,13 +509,15 @@ const SAVE={
   t(){if(!F.title.trim())return toast("Bitte die Aufgabe benennen.");if(!F.who.length)return toast("Bitte mindestens ein Kind auswählen.");
     if(F.once==="1"){if(!okDate(F.date))return toast("Bitte ein Datum wählen.");F.days=[]}else{if(!F.days.length)return toast("Bitte mindestens einen Wochentag auswählen.");F.date=""}fin("t")},
   r(){if(!F.title.trim())return toast("Bitte die Belohnung benennen.");if(!(+F.cost>0))return toast("Bitte die Punkte eintragen.");fin("r")},
-  m(){if(!F.name.trim())return toast("Bitte einen Namen eintragen.");const first=!members().length;fin("m");if(first&&!S.me){S.me=members()[0].id;save()}},
+  m(){if(!F.name.trim())return toast("Bitte einen Namen eintragen.");const first=!members().length;fin("m");if(first&&!S.me){S.me=members()[0].id;save();render();watch()}},
   l(){if(!F.name.trim())return toast("Bitte einen Namen eintragen.");const neu=!F.id,id=fin("l");if(neu){openList=id;render()}},
   p(){if(!(+F.pts>0))return toast("Bitte die Punkte eintragen.");const o={id:uid(),k:"p",who:kid,pts:F.pts*F.sign,note:F.note.trim(),t:Date.now()};close();put(o)},
-  addI(){const t=val("#iText");if(!t)return;put({id:uid(),k:"i",list:openList,text:t,done:false,t:Date.now()});$("#iText").focus()},
-  nf(){net_(async()=>{const name=F.name.trim()||"Familie",r=await rpc("jc_create",{p_name:name});if(!r||!r.code)throw new Error("netz");enter(r.code,name);sync()})},
+  addI(){const t=val("#iText");if(!t)return;const frei=can("list");allow("list",()=>{put({id:uid(),k:"i",list:openList,text:t,done:false,t:Date.now()});if(frei)$("#iText").focus()})},
+  nf(){
+    if(!pin()){if(!/^\d{4}$/.test(F.p1))return toast("Bitte eine PIN mit 4 Ziffern festlegen.");if(F.p1!==F.p2)return toast("Die PINs sind verschieden.")}
+    const p=pin()||F.p1;net_(async()=>{const name=F.name.trim()||"Familie",r=await rpc("jc_create",{p_name:name});if(!r||!r.code)throw new Error("netz");enter(r.code,name);setCfg({pin:p});sync()})},
   jf(){const c=F.code.toUpperCase().replace(/[^A-Z0-9]/g,"");if(c.length!==12)return toast("Der Code hat 12 Zeichen.");
-    net_(async()=>{const r=await rpc("jc_join",{p_code:c});if(!r||!r.name)throw new Error("unbekannt");enter(c,r.name,true);await sync();if(S.me===""&&members().length)A.pickMe()})},
+    net_(async()=>{const r=await rpc("jc_join",{p_code:c});if(!r||!r.name)throw new Error("unbekannt");enter(c,r.name,true);await sync();if(members().length){S.me="";A.pickMe()}})},
   rf(){const n=F.name.trim();if(!n)return toast("Bitte einen Namen eintragen.");net_(async()=>{await rpc("jc_rename",{p_code:S.fam.code,p_name:n});S.fam.name=n;save();close();render()})}
 };
 function fin(k){const o={...F,k,id:F.id||uid()};if(o.title)o.title=o.title.trim();if(o.name)o.name=o.name.trim();close();put(o);return o.id}
@@ -448,6 +527,7 @@ async function net_(fn){
 }
 // Verbindet dieses Handy mit einer Familie. Lokale Einträge werden mitgenommen.
 function enter(c,name,join){
+  if(join)delete S.items.cfg; // Es gilt die PIN der Familie
   S.fam={code:c,name};S.wait=!!join;S.local=false;S.seq=0;lastFull=0;for(const id in S.items)S.dirty[id]=1;
   save();close();render();
 }
@@ -462,11 +542,11 @@ document.addEventListener("submit",ev=>{ev.preventDefault();const f=ev.target.da
 document.addEventListener("input",ev=>{const k=ev.target.dataset.k;if(k&&F)F[k]=ev.target.value});
 document.addEventListener("change",ev=>{
   const t=ev.target;
-  if(t.id==="theme"){S.theme=t.value;save();theme();t.blur()}
+  if(t.id==="theme"){const w=t.value;t.value=S.theme;t.blur();guard(()=>{S.theme=w;save();theme();render()})}
   else if(t.dataset.k==="rep"&&F)redraw();
   else if(t.id==="file"&&t.files[0]){
     const r=new FileReader();r.onload=()=>{t.value="";
-      let list=null;try{const j=JSON.parse(r.result);if(j.app==="JustCalender"&&Array.isArray(j.items))list=j.items.map(clean).filter(Boolean)}catch(e){}
+      let list=null;try{const j=JSON.parse(r.result);if(j.app==="JustCalender"&&Array.isArray(j.items))list=j.items.map(clean).filter(o=>o&&o.k!=="c"&&o.k!=="w")}catch(e){}
       if(!list)return toast("Das ist keine Sicherung von JustCalender.");
       ask("Sicherung laden?",`${list.length} Einträge werden wiederhergestellt${S.fam?", auch auf den anderen Handys":""}. Neuere Fassungen derselben Einträge werden überschrieben.`,"Laden",()=>{put(...list);toast("Sicherung geladen")})};
     r.readAsText(t.files[0]);
@@ -484,5 +564,5 @@ window.jcUpdate=(r,hand)=>{
   else if(hand)toast(r==="aktuell"?"Du hast schon die neueste Version.":"Updates sind gerade nicht erreichbar.");
 };
 
-load();theme();render();alarms();sync();
+load();theme();render();alarms();watch();sync();
 if(NAT)NAT.ready();

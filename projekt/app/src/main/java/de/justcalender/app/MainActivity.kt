@@ -274,7 +274,13 @@ class MainActivity : Activity() {
         fun alarms(json: String) {
             Reminder.store(this@MainActivity, json)
             Reminder.schedule(this@MainActivity)
-            if (json.length > 2 && Build.VERSION.SDK_INT >= 33) runOnUiThread {
+            if (json.length > 2) fragen()
+        }
+
+        /** Bittet einmal um die Erlaubnis für Benachrichtigungen. */
+        private fun fragen() {
+            if (Build.VERSION.SDK_INT < 33) return
+            runOnUiThread {
                 val p = getSharedPreferences("erinnerung", MODE_PRIVATE)
                 if (!p.getBoolean("gefragt", false) &&
                     checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
@@ -283,6 +289,18 @@ class MainActivity : Activity() {
                     requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), REQ_NOTE)
                 }
             }
+        }
+
+        /** Eltern-Handy: schaut im Hintergrund nach Warnungen. Leerer Text schaltet das ab. */
+        @JavascriptInterface
+        fun watch(json: String) {
+            Warnung.einstellen(applicationContext, json)
+            if (json.isNotEmpty()) fragen()
+        }
+
+        @JavascriptInterface
+        fun warn(id: String, text: String) {
+            Warnung.zeigen(applicationContext, id, text)
         }
 
         /** Abgleich: Antwort kommt über jcNet(id, Status, Text) zurück. Status 0 = keine Verbindung. */
