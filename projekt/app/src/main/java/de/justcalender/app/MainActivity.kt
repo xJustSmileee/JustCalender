@@ -14,6 +14,7 @@ import android.provider.MediaStore
 import android.view.View
 import android.view.WindowInsets
 import android.view.WindowInsetsController
+import android.view.WindowManager
 import android.webkit.JavascriptInterface
 import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
@@ -24,6 +25,26 @@ import android.widget.FrameLayout
 import org.json.JSONObject
 import java.io.File
 import java.io.FileOutputStream
+import java.util.concurrent.ExecutorService
+import java.util.concurrent.Executors
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicReference
+
+/** Schreibt nacheinander in einem eigenen Faden. */
+internal object Speicher {
+    val lock = Any()
+    val neu = AtomicReference<String?>(null)
+    val faden: ExecutorService = Executors.newSingleThreadExecutor()
+
+    /** Wartet, bis alles bisher Übergebene geschrieben ist. */
+    fun warten() {
+        try {
+            faden.submit { }.get(5, TimeUnit.SECONDS)
+        } catch (e: Exception) {
+            // Dann gilt der letzte Stand auf dem Speicher
+        }
+    }
+}
 
 class MainActivity : Activity() {
     private lateinit var web: WebView
@@ -33,6 +54,9 @@ class MainActivity : Activity() {
     private var start = 0
     private var gezeigt = ""
     private var meldung: String? = null
+    private var ziel: String? = null
+    private var vollbild = false
+    private var dunkel = true
     private var fileCallback: ValueCallback<Array<Uri>>? = null
 
     @SuppressLint("SetJavaScriptEnabled")
@@ -71,7 +95,50 @@ class MainActivity : Activity() {
         root.addView(web, FrameLayout.LayoutParams(-1, -1))
         setContentView(root)
         setupInsets()
+        if (savedInstanceState == null) zielMerken(intent)
         starten()
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        zielMerken(intent)
+        zumZiel()
+    }
+
+    /** Ein Widget sagt, welche Seite aufgehen soll. */
+    private fun zielMerken(i: Intent) {
+        if (i.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0) return
+        ziel = i.getStringExtra("tab")?.takeIf { it == "task" || it == "cal" }
+    }
+
+    private fun zumZiel() {
+        val z = ziel ?: return
+        if (!bereit) return
+        ziel = null
+        web.evaluateJavascript("window.jcOpen&&jcOpen('$z')", null)
+    }
+
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (hasFocus && vollbild) leisten()
+    }
+
+    /** Blendet die Leisten des Geräts aus oder wieder ein. */
+    @Suppress("DEPRECATION")
+    private fun leisten() {
+        if (Build.VERSION.SDK_INT >= 30) {
+            val w = window.insetsController ?: return
+            if (vollbild) {
+                w.systemBarsBehavior = WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+                w.hide(WindowInsets.Type.systemBars())
+            } else {
+                w.show(WindowInsets.Type.systemBars())
+            }
+        } else {
+            window.decorView.systemUiVisibility =
+                (if (dunkel) 0 else View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR) or
+                (if (vollbild) View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY or View.SYSTEM_UI_FLAG_FULLSCREEN or View.SYSTEM_UI_FLAG_HIDE_NAVIGATION else 0)
+        }
     }
 
     override fun onStart() {
@@ -140,6 +207,10 @@ class MainActivity : Activity() {
     private fun setupInsets() {
         if (Build.VERSION.SDK_INT >= 30) {
             window.setDecorFitsSystemWindows(false)
+            // Ohne das bliebe im Vollbild neben der Kamera ein schwarzer Streifen
+            window.attributes = window.attributes.apply {
+                layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
+            }
             root.setOnApplyWindowInsetsListener { v, insets ->
                 val i = insets.getInsets(
                     WindowInsets.Type.systemBars() or WindowInsets.Type.ime() or WindowInsets.Type.displayCutout()
@@ -183,7 +254,7 @@ class MainActivity : Activity() {
     }
 
     inner class Bridge {
-        private val lock = Any()
+        private val lock = Speicher.lock
 
         private fun fileFor(name: String): File? =
             if (name == "daten") File(filesDir, "$name.json") else null
@@ -202,6 +273,7 @@ class MainActivity : Activity() {
         /** Liefert die Daten; ist die Datei beschädigt, wird die Vorversion genommen. */
         @JavascriptInterface
         fun load(name: String): String? {
+            Speicher.warten()
             synchronized(lock) {
                 val f = fileFor(name) ?: return null
                 val t = readValid(f)
@@ -211,8 +283,33 @@ class MainActivity : Activity() {
             }
         }
 
+        /** Speichert im Hintergrund, damit die Knöpfe nicht auf den Speicher warten. */
+        @JavascriptInterface
+        fun saveLater(name: String, json: String) {
+            Speicher.neu.set(json)
+            Speicher.faden.execute {
+                // Mehrere Änderungen kurz hintereinander: nur die neueste schreiben
+                val t = Speicher.neu.getAndSet(null)
+                if (t != null && !save(name, t)) {
+                    runOnUiThread { if (!isDestroyed) web.evaluateJavascript("window.jcSaveFailed&&jcSaveFailed()", null) }
+                }
+            }
+        }
+
         @JavascriptInterface
         fun save(name: String, json: String): Boolean {
+            val ok = schreiben(name, json)
+            if (ok) {
+                try {
+                    Widgets.geaendert(applicationContext, json)
+                } catch (e: Exception) {
+                    // Gespeichert ist trotzdem, das Widget folgt beim nächsten Mal
+                }
+            }
+            return ok
+        }
+
+        private fun schreiben(name: String, json: String): Boolean {
             synchronized(lock) {
                 val f = fileFor(name) ?: return false
                 val tmp = File(filesDir, "$name.tmp")
@@ -256,6 +353,7 @@ class MainActivity : Activity() {
             runOnUiThread {
                 bereit = true
                 melden()
+                zumZiel()
             }
         }
 
@@ -315,6 +413,23 @@ class MainActivity : Activity() {
         }
 
         @JavascriptInterface
+        fun full(an: Boolean) {
+            runOnUiThread {
+                val neu = vollbild != an
+                vollbild = an
+                if (neu) leisten()
+            }
+        }
+
+        /** Bietet ein Widget für den Startbildschirm an. */
+        @JavascriptInterface
+        fun widget(art: String): Boolean = try {
+            Widgets.anbieten(applicationContext, art)
+        } catch (e: Exception) {
+            false
+        }
+
+        @JavascriptInterface
         fun share(text: String) {
             runOnUiThread {
                 try {
@@ -331,14 +446,14 @@ class MainActivity : Activity() {
         fun color(dark: Boolean, hex: String) {
             if (!Regex("#[0-9a-fA-F]{6}").matches(hex)) return
             runOnUiThread {
+                dunkel = dark
                 root.setBackgroundColor(Color.parseColor(hex))
                 if (Build.VERSION.SDK_INT >= 30) {
                     val m = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS or
                         WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS
                     window.insetsController?.setSystemBarsAppearance(if (dark) 0 else m, m)
                 } else {
-                    window.decorView.systemUiVisibility = if (dark) 0 else
-                        View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
+                    leisten()
                 }
             }
         }

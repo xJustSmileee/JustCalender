@@ -87,5 +87,7 @@ class ReminderReceiver : BroadcastReceiver() {
     override fun onReceive(c: Context, i: Intent) {
         Reminder.show(c)
         Reminder.schedule(c)
+        // Datum, Uhrzeit oder App-Version haben sich geändert
+        if (i.action != Reminder.ACTION) Widgets.auffrischen(c)
     }
 }

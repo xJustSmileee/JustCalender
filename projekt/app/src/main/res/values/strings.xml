@@ -1,2 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources><string name="app_name">JustCalender</string></resources>
+<resources>
+    <string name="app_name">JustCalender</string>
+    <string name="w_aufgaben">Zeigt, was die Kinder heute zu tun haben</string>
+    <string name="w_termine">Zeigt die nächsten Termine der Familie</string>
+</resources>

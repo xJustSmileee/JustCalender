@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical" android:background="@drawable/w_grund_dunkel"
+    android:paddingStart="14dp" android:paddingEnd="14dp" android:paddingTop="11dp" android:paddingBottom="8dp">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
+        <ImageView android:layout_width="28dp" android:layout_height="28dp" android:src="@drawable/w_aufgaben" android:importantForAccessibility="no" />
+        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="8dp"
+            android:text="Aufgaben" android:textColor="#E7EEEE" android:textSize="17sp" android:textStyle="bold" android:maxLines="1" android:ellipsize="end" />
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Heute" android:textColor="#9FB0B2" android:textSize="13sp" android:maxLines="1" />
+    </LinearLayout>
+<LinearLayout
+    android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:orientation="horizontal" android:gravity="center_vertical"
+    android:paddingTop="9dp" android:paddingBottom="3dp">
+    <ImageView android:layout_width="12dp" android:layout_height="12dp"
+        android:layout_marginEnd="8dp" android:src="@drawable/w_punkt" android:tint="#C2458F" android:importantForAccessibility="no" />
+    <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+        android:text="👧 Mia" android:textColor="#E7EEEE" android:textSize="15sp" android:textStyle="bold" android:maxLines="1" android:ellipsize="end" />
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="8dp"
+        android:text="1 von 2" android:textColor="#9FB0B2" android:textSize="12sp" android:maxLines="1" />
+</LinearLayout>
+<LinearLayout
+    android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:orientation="horizontal" android:gravity="center_vertical"
+    android:paddingTop="5dp" android:paddingBottom="5dp">
+    <ImageView android:layout_width="20dp" android:layout_height="20dp"
+        android:layout_marginEnd="8dp" android:src="@drawable/w_fertig" android:tint="#74D3A2" android:importantForAccessibility="no" />
+    <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+        android:text="🛏️ Bett machen" android:textColor="#E7EEEE" android:textSize="14sp" android:maxLines="1" android:ellipsize="end" />
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="8dp"
+        android:text="3 ★" android:textColor="#9FB0B2" android:textSize="12sp" android:maxLines="1" />
+</LinearLayout>
+<LinearLayout
+    android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:orientation="horizontal" android:gravity="center_vertical"
+    android:paddingTop="5dp" android:paddingBottom="5dp">
+    <ImageView android:layout_width="20dp" android:layout_height="20dp"
+        android:layout_marginEnd="8dp" android:src="@drawable/w_offen" android:tint="#9FB0B2" android:importantForAccessibility="no" />
+    <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+        android:text="📚 Hausaufgaben" android:textColor="#E7EEEE" android:textSize="14sp" android:maxLines="1" android:ellipsize="end" />
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="8dp"
+        android:text="5 ★" android:textColor="#9FB0B2" android:textSize="12sp" android:maxLines="1" />
+</LinearLayout>
+<LinearLayout
+    android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:orientation="horizontal" android:gravity="center_vertical"
+    android:paddingTop="9dp" android:paddingBottom="3dp">
+    <ImageView android:layout_width="12dp" android:layout_height="12dp"
+        android:layout_marginEnd="8dp" android:src="@drawable/w_punkt" android:tint="#D9730D" android:importantForAccessibility="no" />
+    <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+        android:text="👦 Ben" android:textColor="#E7EEEE" android:textSize="15sp" android:textStyle="bold" android:maxLines="1" android:ellipsize="end" />
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="8dp"
+        android:text="0 von 1" android:textColor="#9FB0B2" android:textSize="12sp" android:maxLines="1" />
+</LinearLayout>
+<LinearLayout
+    android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:orientation="horizontal" android:gravity="center_vertical"
+    android:paddingTop="5dp" android:paddingBottom="5dp">
+    <ImageView android:layout_width="20dp" android:layout_height="20dp"
+        android:layout_marginEnd="8dp" android:src="@drawable/w_offen" android:tint="#9FB0B2" android:importantForAccessibility="no" />
+    <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+        android:text="🗑️ Müll rausbringen" android:textColor="#E7EEEE" android:textSize="14sp" android:maxLines="1" android:ellipsize="end" />
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="8dp"
+        android:text="6 ★" android:textColor="#9FB0B2" android:textSize="12sp" android:maxLines="1" />
+</LinearLayout>
+</LinearLayout>

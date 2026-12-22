@@ -8,6 +8,7 @@ auf = lambda n: Image.open(w / f'bilder/{n}.webp').convert('RGBA')
 rand = lambda i: i.crop(i.getchannel('A').point(lambda v: 255 if v > 20 else 0).getbbox())
 L = Image.LANCZOS
 aus = {}
+OBEN, UNTEN = 190, 270  # Höhe der Streifen in den Tablet-Bildern
 
 def rein(name, bild, q=88):
     b = io.BytesIO()
@@ -32,6 +33,25 @@ for kurz, name in (('h', 'hintergrund-hell'), ('d', 'hintergrund-dunkel')):
             waag.putpixel((x, 0), min(255, d * 255 // f))
         t.putalpha(ImageChops.multiply(senk.resize((m, s)), waag.resize((m, s))))
         rein(kurz + ecke, t)
+
+# Tablet: obere Ecken und unten die Landschaft über die volle Breite, zur Mitte hin auslaufend
+for kurz, name in (('td', 'tablet-dunkel'), ('th', 'tablet-hell')):
+    i = auf(name).resize((1536, 1024), L)
+    print(name, '#%02x%02x%02x' % i.convert('RGB').crop((400, 350, 1100, 650)).resize((1, 1), Image.BOX).getpixel((0, 0)))
+    for ecke, kasten in (('l', (0, 0, 620, OBEN)), ('r', (1536 - 620, 0, 1536, OBEN))):
+        t = i.crop(kasten)
+        waag = Image.new('L', (620, 1))
+        waag.putdata([min(255, (619 - x if ecke == 'l' else x) * 255 // 60) for x in range(620)])
+        senk = Image.new('L', (1, OBEN))
+        senk.putdata([min(255, (OBEN - 1 - y) * 255 // 36) for y in range(OBEN)])
+        t.putalpha(ImageChops.multiply(waag.resize(t.size), senk.resize(t.size)))
+        rein(kurz + ecke, t, 84)
+    t = i.crop((0, 1024 - UNTEN, 1536, 1024))
+    m = Image.new('L', (1, UNTEN))
+    for y in range(UNTEN):
+        m.putpixel((0, y), min(255, y * 255 // 60))
+    t.putalpha(m.resize(t.size))
+    rein(kurz + 'u', t, 84)
 
 # Knöpfe: zwei runde Enden, die über einer gedehnten Mitte auslaufen, damit keine Nähte sichtbar sind
 for n in ('haupt', 'neben', 'plus'):
@@ -58,6 +78,9 @@ for nr, n in enumerate(('cal', 'task', 'star', 'list', 'fam', 'gift', 'korb', 's
     q = Image.new('RGBA', (192, 192))
     q.paste(t, ((192 - t.width) // 2, (192 - t.height) // 2))
     rein('s-' + n, q)
+    # Dasselbe Bild in klein für die Widgets
+    if n in ('cal', 'task'):
+        q.resize((96, 96), L).save(w / 'app/src/main/res/drawable-nodpi' / {'cal': 'w_termine.webp', 'task': 'w_aufgaben.webp'}[n], quality=92, method=6)
 
 t = rand(auf('familie'))
 t.thumbnail((820, 820), L)

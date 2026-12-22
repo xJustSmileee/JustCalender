@@ -107,9 +107,11 @@ object Warnung {
 
 class Waechter : JobService() {
     override fun onStartJob(params: JobParameters): Boolean {
+        val widget = Widgets.gehoert(params.jobId)
+        if (widget) Widgets.naechster(applicationContext, params.jobId)
         Thread {
             try {
-                Warnung.pruefen(applicationContext)
+                if (widget) Widgets.holen(applicationContext) else Warnung.pruefen(applicationContext)
             } finally {
                 jobFinished(params, false)
             }
