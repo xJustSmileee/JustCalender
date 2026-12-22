@@ -1,12 +1,12 @@
-3REg76JX4uFtfFcCL39knMWT+KliREhHDqInADTHGGnP+AWZWBRXWywNCBQ60wcZTpYnw1M31icKoCtyEwmHZGW1ePSs8D6mfU5gmie/WIavHjne+wEGgzGY3IanXZBzZyoxEgg9ZBwAMXtdbrNNrxaLK2Y+bQofO2bKrzfxMJrD2gxfnpuUOwTBKhxJtn7rnDUFL9liksl3KCx/S241Mbc5GLWJZScTBMrhPYdtb8oiPvdxCKFusxCB5iWO/TEsa2Kr32BywYK6wwV7p3fetlx5zfF2Ub3mtJ2ZGBkQV63aIjuxk4AKOZPPm8xs1qUbOXNUteXLsasJ8OIIgDNyu2qttFvsK4QfFdvjss2nuZkCoYNvFXoZOaPI9jGafvhf/AX+MxXlkeAGPMa1kqgqBEOu6PKViOOfBkc0kqzHup7dqmou4Bm0xG7gd9Al/IE4lSJlqpjmSfWrK9RRrmNpp4iJ5IzJXBjJDfWd1DEGdwf0qMEK3f7l4ky5OVid/AmYb7Py9HHCsGwEaSlT/1K4XgX/Hdc/uaI8G/vuK5MMbc+wLwTUGh5cgVrHLq101wCV/rxEovzOFrVvq/bGlnUV8KpUWlTmpDVdlMr8os0zBldqZCmFUlFafIpd0SJT1wPfSPIc5LMqe+XECQY9/nsTYyoYab3/ozwHm7YWUKQhMz0=
+xdzduuvmowA63JImT5owlaNi7ieRHph5J47QS1SltdC5SxH525XKkhBA70dCzk1/u9UYYsF2rhXxjL5k2FSykbGpL48yY2my7qScHsWHCOO4e1roLVYF0q70u1Z0N6uSk8BFEzNsFszEgQ63Z2C9/HK4rvya7sqE5ez3FUbBUBQSKQRWoj50b9i0Tox8zhHCIcZPbtqCfTMAeZj9XpWDMGGzBZqtqiUvTmEjMiE86V+SQQr8Lq+GyWqmVBAdqsNsJxh76BAKUCaHUJGZADewlPAEudDTXGcdz8cfXF2Z5ji/FRKS+oAKSoWjFzm1QAP9c38VTXfIwWjkrUMDzjkAC8EsrvXrpkyPKZ9mePSBzCqtPGorqDFHlBNbT1+Ff8llxhJXiRpzbfZ8BBSfjMWC9K/Pj8I660gJ/tEME71pIrsJodjwQEU+XY32y9pbkOzmh6rS+Hp8SXdBxRf5fJStkYIN0YNoykfF/oAIvpwL3djiHN/O2tk6KRL4cvYWgcd+PIvJmbXxVb9fJ3uzOoTkQcuapHx/hTxHKlDcnba6/62J7BNgdaJPNf4/5uracc+uxJU507m9iixOUf20iYlgFRUKofhwydhQApYw7vgrUdnW1mVBQ/UUIBq1MkgIiQbiryImAWzyvBLXfQMZ8no7bWj5O42Kcfi4gyowEVoSoxY=
 <!DOCTYPE html>
 <html lang="de" class="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="app-version" content="1.7">
+<meta name="app-version" content="1.8">
 <meta name="app-native" content="1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline';script-src 'sha256-oARAofjsroAlsAH9/J1QSioTaWJws02nHJwONWEf+e0=' 'sha256-D2y1bbNcX4FQPZLX7xG6E4WVlKzbYgZRkkweWaTvCYA=' 'sha256-VosYv7t70fefukapQYphC1i7yo5xENBAK4MbtarYiY4=';img-src data: blob:;connect-src https://kgzhgajipjyuberpptdg.supabase.co">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline';script-src 'sha256-oARAofjsroAlsAH9/J1QSioTaWJws02nHJwONWEf+e0=' 'sha256-D2y1bbNcX4FQPZLX7xG6E4WVlKzbYgZRkkweWaTvCYA=' 'sha256-3DXI9uKWrHs8W13mnIAivmyJJ9seNZjTujBAHPC1tfc=';img-src data: blob:;connect-src https://kgzhgajipjyuberpptdg.supabase.co">
 <title>JustCalender</title>
 <style>
 :root{--bg:#f5efea;--sheet:#fff;--ink:#1d2a2c;--dim:#5f6d70;--line:#dcd6cc;--rule:#ece7df;--cell:#d8d0c4;--tile:#fdfbf8;--main:#0e7c86;--on:#fff;--soft:#d9eeee;--acc:#f26b5b;--accb:#fde3df;--ok:#18794e;--okb:#dcf2e6;--bad:#b3283b;--badb:#fbe2e5;--gold:#c98a00;--goldb:#fdf1d2;--shadow:0 1px 2px #1d2a2c12,0 6px 18px #1d2a2c10}
@@ -56,7 +56,7 @@ nav div{max-width:640px;margin:auto;display:flex}
 nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:.55rem 0 .6rem;font-size:.74rem;color:var(--dim);font-weight:600;min-height:62px}
 nav .on{color:var(--main)}
 nav .on svg{background:var(--soft);border-radius:14px;width:52px;padding:2px 14px;box-sizing:border-box}
-.fab{position:fixed;right:max(1rem,calc(50vw - 304px));bottom:5.4rem;background:var(--acc);color:#fff;border-radius:18px;padding:0 1.2rem;height:56px;display:flex;align-items:center;gap:.5rem;font-weight:700;box-shadow:0 4px 16px #0003;z-index:4}
+.fab{position:fixed;right:max(1rem,calc(50vw - 304px));bottom:5.4rem;background:var(--acc);color:#fff;border-radius:18px;width:60px;height:60px;display:grid;place-items:center;z-index:4}
 /* Kalender */
 .mhead{display:flex;align-items:center;gap:.2rem;margin-bottom:.4rem}
 .mhead h2{margin:0;flex:1;text-align:center}
@@ -164,14 +164,15 @@ nav .pic{width:32px;height:32px;opacity:.55;filter:grayscale(.55)}
 nav .on .pic{opacity:1;filter:none;transform:scale(1.14)}
 .fam{width:min(100%,340px);display:block;margin:0 auto 1.2rem}
 .btn,.fab{--kl:var(--b-k-neben-l);--kr:var(--b-k-neben-r);--km:var(--b-k-neben-m);--ki:28px;background:none;border-radius:26px;position:relative;z-index:0;min-width:5.4rem}
-.fab{position:fixed;z-index:4;--ki:31px}
+.fab{position:fixed;z-index:4;--ki:50%;min-width:0;padding:0;border-radius:50%}
 .btn::before,.fab::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--kl) left/auto 100% no-repeat,var(--kr) right/auto 100% no-repeat,var(--km) center/calc(100% - 2*var(--ki)) 100% no-repeat}
 .btn,:root.dark .btn{color:#0b5f66}
 .btn.p,:root.dark .btn.p{--kl:var(--b-k-haupt-l);--kr:var(--b-k-haupt-r);--km:var(--b-k-haupt-m);background:none;color:#fff}
 .btn.d,:root.dark .btn.d{background:none;color:#a82236}
 .btn.s{--ki:22.5px;border-radius:20px;padding:.4rem 1.1rem}
 .rcard .btn{--ki:24px}
-.fab{--kl:var(--b-k-plus-l);--kr:var(--b-k-plus-r);--km:var(--b-k-plus-m);box-shadow:none;font-size:1.08rem;padding:0 1.4rem;text-shadow:0 1px 2px #7a2318aa;filter:drop-shadow(0 4px 8px #0003)}
+.fab{--kl:var(--b-k-plus-l);--kr:var(--b-k-plus-r);--km:var(--b-k-plus-m);box-shadow:none;opacity:.75;filter:drop-shadow(0 4px 8px #0003)}
+.fab.druck{opacity:.5}.fab::before{border-radius:50%}.fab svg{width:32px;height:32px;stroke-width:2.6}
 .chip,.keys button,.emo button.on,.cols button,.av{box-shadow:inset 0 2px 2px #ffffff59,inset 0 -3px 4px #0000001c}
 :root.dark .chip:not(.on),:root.dark .keys button{box-shadow:inset 0 1px 1px #ffffff1f,inset 0 -3px 4px #0003}
 .chip.on,.task.done .chk,.li.done .box2,.day.td span{box-shadow:inset 0 2px 2px #ffffff4d,inset 0 -3px 4px #0000002e}
@@ -200,7 +201,7 @@ body::after{position:fixed;height:min(24vh,17vw);background-image:var(--b-thu);b
 #ov{align-items:center}.sheet{max-width:620px;max-height:88vh;border-radius:26px;padding:1.4rem 1.5rem 1.7rem}
 nav div{max-width:760px}nav button{font-size:.82rem;min-height:70px}nav .pic{width:36px;height:36px}
 body::after{bottom:70px}
-.fab{right:max(1.8rem,calc(50vw - 432px));bottom:6.4rem;height:60px}
+.fab{right:max(1.8rem,calc(50vw - 432px));bottom:6.4rem;width:68px;height:68px}
 .fam{width:min(100%,460px)}.hero{max-width:560px;margin:0 auto}
 .hero+.btns,.hero+.btn{max-width:420px;margin:1rem auto 0}
 }
@@ -708,7 +709,7 @@ function vCal(){
     for(let n=today();n<today()+30;n++){const ev=eventsOn(n,filter);if(!ev.length)continue;any=true;h+=`<div class="agd ${n===today()?"td":""}">${dLong(n)}</div><div class="list">${ev.map(o=>evRow(o,n)).join("")}</div>`}
     if(!any)h+=`<div class="box">${empty(B("sonne"),"In den nächsten 30 Tagen steht nichts an")}</div>`;
   }
-  return h+`<button class="fab" data-a="editE">${I(can("cal")?"plus":"lock")}Termin</button>`;
+  return h+`<button class="fab" data-a="editE" aria-label="Termin hinzufügen">${I("plus")}</button>`;
 }
 
 /* Aufgaben */
@@ -734,7 +735,7 @@ function vTask(){
   }
   h+="</div>";
   }
-  return h+(kidMe()?"":`<button class="btn" data-a="allT">Alle Aufgaben verwalten</button>`)+`<button class="fab" data-a="editT">${I(locked()?"lock":"plus")}Aufgabe</button>`;
+  return h+(kidMe()?"":`<button class="btn" data-a="allT">Alle Aufgaben verwalten</button>`)+`<button class="fab" data-a="editT" aria-label="Aufgabe hinzufügen">${I("plus")}</button>`;
 }
 
 // Raster: Kinder nebeneinander, Tageszeiten untereinander, jede Aufgabe als große Kachel
@@ -758,7 +759,7 @@ function vGift(){
   const hist=[...all("d").filter(d=>d.who===kid&&d.pts).map(d=>({t:num(d.day)*864e5,n:num(d.day),a:d.pts,e:d.emoji,s:d.title})),...all("p").filter(d=>d.who===kid).map(d=>({t:d.t,n:tNum(d.t),a:d.pts,e:d.pts<0?"➖":"✨",s:d.note||"Extrapunkte",id:d.id})),...all("z").filter(d=>d.who===kid).map(d=>({t:d.t,n:tNum(d.t),a:-d.cost,e:d.emoji,s:d.title,id:d.id}))].sort((a,b)=>b.n-a.n||b.t-a.t).slice(0,30);
   h+="</div><div>";
   if(hist.length)h+=`<h2>Verlauf</h2><div class="list hist">${hist.map(x=>`<${x.id?`button data-a="undo" data-id="${x.id}"`:"div"} class="item"><span>${esc(x.e||"⭐")}</span><span class="grow">${esc(x.s)}<br><span class="xs dim">${dShort(x.n)}</span></span><span class="${x.a<0?"minus":"plus"}">${x.a>0?"+":""}${x.a}</span></${x.id?"button":"div"}>`).join("")}</div>`;
-  return h+`</div></div><button class="fab" data-a="editR">${I(locked()?"lock":"plus")}Belohnung</button>`;
+  return h+`</div></div><button class="fab" data-a="editR" aria-label="Belohnung hinzufügen">${I("plus")}</button>`;
 }
 const tNum=t=>{const d=new Date(t);return Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5)};
 
@@ -773,7 +774,7 @@ function vList(){
   let l=openList&&get(openList);if(l&&!mine(l))l=null;
   if(!l){
     openList="";const ls=all("l").filter(mine).sort((a,b)=>S.sortL==="za"?abc(b.name,a.name):S.sortL==="offen"?nOpen(b)-nOpen(a)||abc(a.name,b.name):abc(a.name,b.name));
-    return head("Listen")+(ls.length>1?sortBar("sortL",[["az","Von A bis Z"],["za","Von Z bis A"],["offen","Am meisten offen"]]):"")+(ls.length?`<div class="list karten">${ls.map(x=>{const e=entries(x.id),o=e.filter(i=>!i.done).length;return `<button class="item" data-a="openL" data-id="${x.id}"><span style="font-size:1.500rem">${esc(x.emoji||"📝")}</span><span class="grow"><span class="b">${esc(x.name)}</span><br><span class="sm dim">${e.length?o?o+" offen":"Alles erledigt":"Leer"}</span></span><span class="stack">${people(x.who).map(m=>av(m,"s")).join("")}</span>${I("right")}</button>`}).join("")}</div>`:`<div class="box">${empty(B("korb"),"Noch keine Listen")}</div>`)+`<button class="fab" data-a="editL">${I(can("list")?"plus":"lock")}Liste</button>`;
+    return head("Listen")+(ls.length>1?sortBar("sortL",[["az","Von A bis Z"],["za","Von Z bis A"],["offen","Am meisten offen"]]):"")+(ls.length?`<div class="list karten">${ls.map(x=>{const e=entries(x.id),o=e.filter(i=>!i.done).length;return `<button class="item" data-a="openL" data-id="${x.id}"><span style="font-size:1.500rem">${esc(x.emoji||"📝")}</span><span class="grow"><span class="b">${esc(x.name)}</span><br><span class="sm dim">${e.length?o?o+" offen":"Alles erledigt":"Leer"}</span></span><span class="stack">${people(x.who).map(m=>av(m,"s")).join("")}</span>${I("right")}</button>`}).join("")}</div>`:`<div class="box">${empty(B("korb"),"Noch keine Listen")}</div>`)+`<button class="fab" data-a="editL" aria-label="Liste hinzufügen">${I("plus")}</button>`;
   }
   const e=entries(l.id);
   return `<div class="head"><button class="ic" data-a="closeL" aria-label="Zurück">${I("left")}</button><h1 class="grow">${esc(l.emoji)} ${esc(l.name)}</h1><button class="ic" data-a="editL" data-id="${l.id}" aria-label="Liste bearbeiten">${I("edit")}</button></div>

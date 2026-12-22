@@ -289,7 +289,7 @@ function vCal(){
     for(let n=today();n<today()+30;n++){const ev=eventsOn(n,filter);if(!ev.length)continue;any=true;h+=`<div class="agd ${n===today()?"td":""}">${dLong(n)}</div><div class="list">${ev.map(o=>evRow(o,n)).join("")}</div>`}
     if(!any)h+=`<div class="box">${empty(B("sonne"),"In den nächsten 30 Tagen steht nichts an")}</div>`;
   }
-  return h+`<button class="fab" data-a="editE">${I(can("cal")?"plus":"lock")}Termin</button>`;
+  return h+`<button class="fab" data-a="editE" aria-label="Termin hinzufügen">${I("plus")}</button>`;
 }
 
 /* Aufgaben */
@@ -315,7 +315,7 @@ function vTask(){
   }
   h+="</div>";
   }
-  return h+(kidMe()?"":`<button class="btn" data-a="allT">Alle Aufgaben verwalten</button>`)+`<button class="fab" data-a="editT">${I(locked()?"lock":"plus")}Aufgabe</button>`;
+  return h+(kidMe()?"":`<button class="btn" data-a="allT">Alle Aufgaben verwalten</button>`)+`<button class="fab" data-a="editT" aria-label="Aufgabe hinzufügen">${I("plus")}</button>`;
 }
 
 // Raster: Kinder nebeneinander, Tageszeiten untereinander, jede Aufgabe als große Kachel
@@ -339,7 +339,7 @@ function vGift(){
   const hist=[...all("d").filter(d=>d.who===kid&&d.pts).map(d=>({t:num(d.day)*864e5,n:num(d.day),a:d.pts,e:d.emoji,s:d.title})),...all("p").filter(d=>d.who===kid).map(d=>({t:d.t,n:tNum(d.t),a:d.pts,e:d.pts<0?"➖":"✨",s:d.note||"Extrapunkte",id:d.id})),...all("z").filter(d=>d.who===kid).map(d=>({t:d.t,n:tNum(d.t),a:-d.cost,e:d.emoji,s:d.title,id:d.id}))].sort((a,b)=>b.n-a.n||b.t-a.t).slice(0,30);
   h+="</div><div>";
   if(hist.length)h+=`<h2>Verlauf</h2><div class="list hist">${hist.map(x=>`<${x.id?`button data-a="undo" data-id="${x.id}"`:"div"} class="item"><span>${esc(x.e||"⭐")}</span><span class="grow">${esc(x.s)}<br><span class="xs dim">${dShort(x.n)}</span></span><span class="${x.a<0?"minus":"plus"}">${x.a>0?"+":""}${x.a}</span></${x.id?"button":"div"}>`).join("")}</div>`;
-  return h+`</div></div><button class="fab" data-a="editR">${I(locked()?"lock":"plus")}Belohnung</button>`;
+  return h+`</div></div><button class="fab" data-a="editR" aria-label="Belohnung hinzufügen">${I("plus")}</button>`;
 }
 const tNum=t=>{const d=new Date(t);return Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5)};
 
@@ -354,7 +354,7 @@ function vList(){
   let l=openList&&get(openList);if(l&&!mine(l))l=null;
   if(!l){
     openList="";const ls=all("l").filter(mine).sort((a,b)=>S.sortL==="za"?abc(b.name,a.name):S.sortL==="offen"?nOpen(b)-nOpen(a)||abc(a.name,b.name):abc(a.name,b.name));
-    return head("Listen")+(ls.length>1?sortBar("sortL",[["az","Von A bis Z"],["za","Von Z bis A"],["offen","Am meisten offen"]]):"")+(ls.length?`<div class="list karten">${ls.map(x=>{const e=entries(x.id),o=e.filter(i=>!i.done).length;return `<button class="item" data-a="openL" data-id="${x.id}"><span style="font-size:1.500rem">${esc(x.emoji||"📝")}</span><span class="grow"><span class="b">${esc(x.name)}</span><br><span class="sm dim">${e.length?o?o+" offen":"Alles erledigt":"Leer"}</span></span><span class="stack">${people(x.who).map(m=>av(m,"s")).join("")}</span>${I("right")}</button>`}).join("")}</div>`:`<div class="box">${empty(B("korb"),"Noch keine Listen")}</div>`)+`<button class="fab" data-a="editL">${I(can("list")?"plus":"lock")}Liste</button>`;
+    return head("Listen")+(ls.length>1?sortBar("sortL",[["az","Von A bis Z"],["za","Von Z bis A"],["offen","Am meisten offen"]]):"")+(ls.length?`<div class="list karten">${ls.map(x=>{const e=entries(x.id),o=e.filter(i=>!i.done).length;return `<button class="item" data-a="openL" data-id="${x.id}"><span style="font-size:1.500rem">${esc(x.emoji||"📝")}</span><span class="grow"><span class="b">${esc(x.name)}</span><br><span class="sm dim">${e.length?o?o+" offen":"Alles erledigt":"Leer"}</span></span><span class="stack">${people(x.who).map(m=>av(m,"s")).join("")}</span>${I("right")}</button>`}).join("")}</div>`:`<div class="box">${empty(B("korb"),"Noch keine Listen")}</div>`)+`<button class="fab" data-a="editL" aria-label="Liste hinzufügen">${I("plus")}</button>`;
   }
   const e=entries(l.id);
   return `<div class="head"><button class="ic" data-a="closeL" aria-label="Zurück">${I("left")}</button><h1 class="grow">${esc(l.emoji)} ${esc(l.name)}</h1><button class="ic" data-a="editL" data-id="${l.id}" aria-label="Liste bearbeiten">${I("edit")}</button></div>
