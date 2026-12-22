@@ -1,5 +1,6 @@
 """Schneidet die Bilder aus projekt/bilder zu und schreibt assets/bilder.js und das App-Symbol. Braucht Pillow."""
 import base64, io
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from PIL import Image, ImageChops
 
@@ -10,10 +11,20 @@ L = Image.LANCZOS
 aus = {}
 OBEN, UNTEN = 190, 270  # Höhe der Streifen in den Tablet-Bildern
 
-def rein(name, bild, q=88):
+pool = ThreadPoolExecutor(4)
+
+def packen(bild, q):
     b = io.BytesIO()
     bild.save(b, 'WEBP', quality=q, method=6)
-    aus[name] = 'data:image/webp;base64,' + base64.b64encode(b.getvalue()).decode()
+    return 'data:image/webp;base64,' + base64.b64encode(b.getvalue()).decode()
+
+def rein(name, bild, q=88):
+    aus[name] = pool.submit(packen, bild.copy(), q)
+
+def leer(maske, soll, spiel=36):
+    """Senkrechte Schnittstelle nahe soll, an der am wenigsten Bild liegt."""
+    dicht = lambda x: sum(maske.crop((x, 0, x + 1, maske.height)).histogram()[21:])
+    return min(range(soll - spiel, soll + spiel), key=lambda x: (dicht(x), abs(x - soll)))
 
 # Hintergründe: vier Ecken, die zur Mitte hin in die Grundfarbe auslaufen
 for kurz, name in (('h', 'hintergrund-hell'), ('d', 'hintergrund-dunkel')):
@@ -83,10 +94,27 @@ for nr, n in enumerate(('cal', 'task', 'star', 'list', 'fam', 'gift', 'korb', 's
     if n in ('cal', 'task'):
         q.resize((96, 96), L).save(w / 'app/src/main/res/drawable-nodpi' / {'cal': 'w_termine.webp', 'task': 'w_aufgaben.webp'}[n], quality=92, method=6)
 
+# Aufgaben: drei Raster aus 4 x 4, Reihenfolge wie TASKS in app.js
+for blatt in range(3):
+    s = auf(f'aufgaben-{blatt + 1}')
+    a = s.getchannel('A')
+    zeilen = [0] + [leer(a.transpose(Image.TRANSPOSE), s.height * k // 4) for k in (1, 2, 3)] + [s.height]
+    for nr in range(16):
+        x, y = nr % 4, nr // 4
+        z = s.crop((0, zeilen[y], s.width, zeilen[y + 1]))
+        if x == 0:
+            spalten = [0] + [leer(z.getchannel('A'), s.width * k // 4) for k in (1, 2, 3)] + [s.width]
+        t = rand(z.crop((spalten[x], 0, spalten[x + 1], z.height)))
+        t = t.resize([max(1, round(v * 112 / max(t.size))) for v in t.size], L)
+        q = Image.new('RGBA', (112, 112))
+        q.paste(t, ((112 - t.width) // 2, (112 - t.height) // 2))
+        rein(f'a-{blatt * 16 + nr}', q, 86)
+
 t = rand(auf('familie'))
 t.thumbnail((820, 820), L)
 rein('familie', t)
 
+aus = {k: v.result() for k, v in aus.items()}
 js = '"use strict";\n// Erzeugt von bilder_bauen.py\nconst BILD={\n' + ',\n'.join(f'"{k}":"{v}"' for k, v in aus.items()) + '};\nfor(const k in BILD)document.documentElement.style.setProperty("--b-"+k,"url("+BILD[k]+")");\n'
 (w / 'app/src/main/assets/bilder.js').write_text(js, 'utf-8', newline='\n')
 r = w / 'app/src/main/res/drawable-nodpi'
