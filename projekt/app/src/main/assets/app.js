@@ -198,7 +198,19 @@ const pause=()=>net==="off"?15e3:Date.now()-aktiv>6e5?8e3:3e3;
 document.addEventListener("pointerdown",()=>aktiv=Date.now(),true);
 setInterval(()=>{if(!document.hidden&&!S.gone&&Date.now()-gefragt>=pause()-200)sync()},1000);
 setInterval(()=>{if(stale)refresh()},5000);
-document.addEventListener("visibilitychange",()=>{if(!document.hidden){if(day!==today()&&lastDay!==today()){sel=day=lastDay=today();mon=null}aktiv=Date.now();refresh();sync()}else if(Object.keys(S.dirty).length&&!S.gone)sync()}); // Beim Verlassen noch schnell abschicken
+// Um 0 Uhr springt die offene App auf den neuen Tag. Wer gerade einen anderen Tag ansieht, bleibt dort
+function neuerTag(){
+  const t=today();if(t===lastDay)return;
+  const ruhig=Date.now()-aktiv>6e4,a=document.activeElement;
+  if(ruhig||day===lastDay)day=t;
+  if(ruhig||sel===lastDay&&(!mon||mon.join()===monat(lastDay).join())){sel=t;mon=null}
+  lastDay=t;
+  if(ruhig&&a&&a.tagName==="SELECT")a.blur();
+  alarms();refresh();
+}
+const monat=n=>{const d=new Date(n*864e5);return [d.getUTCFullYear(),d.getUTCMonth()]};
+setInterval(()=>{if(!document.hidden)neuerTag()},1000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden){neuerTag();aktiv=Date.now();refresh();sync()}else if(Object.keys(S.dirty).length&&!S.gone)sync()}); // Beim Verlassen noch schnell abschicken
 
 /* ---------- Erinnerungen ---------- */
 let alT=0;
@@ -280,7 +292,7 @@ function vCal(){
   if(filter&&(kidMe()||!get(filter)))filter="";
   let h=head("Kalender")+`<p class="von">Mit Liebe gemacht von Laura, der besten Nichte der Welt</p><div class="tools"><div class="chips"><button class="chip ${mode==="month"?"on":""}" data-a="mode" data-id="month">Monat</button><button class="chip ${mode==="list"?"on":""}" data-a="mode" data-id="list">Nächste 30 Tage</button></div>`+(kidMe()?"":who())+"</div>";
   if(mode==="month"){
-    if(!mon){const d=new Date(sel*864e5);mon=[d.getUTCFullYear(),d.getUTCMonth()]}
+    if(!mon){mon=monat(sel)}
     const first=Date.UTC(mon[0],mon[1],1)/864e5,start=first-wday(first),t=today();
     h+=`<div class="cal2"><div><div class="mhead"><button class="ic" data-a="mon" data-id="-1" aria-label="Vorheriger Monat">${I("left")}</button><h2>${fmt(first,{month:"long",year:"numeric"})}</h2><button class="ic" data-a="mon" data-id="1" aria-label="Nächster Monat">${I("right")}</button></div><div class="grid" id="grid">${WD.map(d=>`<div class="wd">${d}</div>`).join("")}`;
     const last=Date.UTC(mon[0],mon[1]+1,0)/864e5,cells=Math.ceil((last-start+1)/7)*7;

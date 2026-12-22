@@ -1,12 +1,12 @@
-EJAz1R83qf8lIeiz78Zw3conBIoRhAag2rL6bu/IBGEyV20XU+GR8G8QNlMR7R9G5ph5yFRbg7ioeG3NVtWrkpWeC5IMEd5gmmnkZrzJgYEZuxKd4lneNqq3tA7lXsJLJFxdR2vHQE9V2hROjfJjSRmo6G0PVhzbLU9gDMnpkzev700ynYmnR1Z7rL/PjRh7o3CruVDywxsF7qafakyfLyyWAh6ig3YCwCNAKk3KYzdBY21logqT0v7b0gJ7Mm7BwI0lzu0cS/tRWb7l5wa8NkYF9Sn6MNykODlQ0TeD7oYkHOZqieF11OFk+qNqBWRTZJhggaUQMjo7ah8bt6XjALYZwTrllX4ztoQJsXQqhcAUeVrMPlywdzNcdUfHYtCMxr8D3jqrQ18snpx9LR+SVQ32NDGIKxJcsHuUT3upvK2nK5C3K7T7plBC+EJW34nXWpOWWGgWEPJzTFzGMFXyG7F/AGCaLP2vNdzhOzJofAf5uVBJfVZAjVx3DwuP0lFN5LIy+dE1mhMCj61QxOb2B1MirArLiqaw8oI+W9kvIYqMHPoNhVF1g3f1N+/tZb6jUfCbBjCv1nkeoHf9xWlMxKvUcQW8W2RtF9jiFqJvVCXoJYcXN9u4DVQJShW5rtUaG494Cy9ap5C5wM45Qhb/kWq7saWrBKGBoFV97eHP2W0=
+iamNgL/NKmNccuLpKwS3T9PpqIkIIElG9ojFXkhRVTYK3SDdBrhc7KJCqdo/hH05El3VtjPKZ598aJH4KLdJCI3dSoomUVU1A7vaIBk/ESq0O4w3SLQpxtPwOt2gTJ+ldrfcOIFX5yut6leDUXeOWDaKbRao6rOYWScmTyfA4e03+d9jL9J3pUpQIyAqkYUkzb/XV/2+i8Z6j3IvxMwuNmRwjg+A9KSsBAHm8+0bRz+Qh106bMAFTiw/H7hkdE+egRZl4urUvECncQ8FOQQerGlHULlgKALQbb7B0Ap2DJwv94mXnQoHw1s2ImInYFOXHsEP03Pm+wlY9tevZq6CvhGxjKSGBCZcddI/N6KmOBJoVkjVS5beYqUyeN815UxRhLGJLdSsG3Qz6DtexPC0oC8tKp144mRsL9R5C8X91vPasJkD+i6ZM0S8yyPb4k0TGxXKxmPSQUs92ttpZhkLdim+H7Wf/FISaczKj8bLcw7JMG3SWJDxFUQSm5mLklEy30DOxGEn4nz9vcrB/LtrML33Jf8q6csLzE5bRXjZIbwWXomu+573PXVKqDYBB3bC0kKFiOO35+kywQiYQcjI+yXXzSOgf1kLQVjNYN/fosG0o9wk03AQfyCn4AKFbYeYr01LIweH7DTu/mSa+lNDZdI805DGTxmjMQln2BscyjE=
 <!DOCTYPE html>
 <html lang="de" class="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="app-version" content="1.10">
+<meta name="app-version" content="1.11">
 <meta name="app-native" content="1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline';script-src 'sha256-U0txjSXVdlPzTyqLiA8bl8MtDA+3tsaYYqCeGBZg090=' 'sha256-D2y1bbNcX4FQPZLX7xG6E4WVlKzbYgZRkkweWaTvCYA=' 'sha256-upTMKHUWxet5kLwS+pvGjeKGuazc6++jyKjYkHr4AFg=';img-src data: blob:;connect-src https://kgzhgajipjyuberpptdg.supabase.co">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline';script-src 'sha256-U0txjSXVdlPzTyqLiA8bl8MtDA+3tsaYYqCeGBZg090=' 'sha256-D2y1bbNcX4FQPZLX7xG6E4WVlKzbYgZRkkweWaTvCYA=' 'sha256-/nBuhj1d3n0X8prlW98BHbsDSneuhDoSi3jBu7Vp5JM=';img-src data: blob:;connect-src https://kgzhgajipjyuberpptdg.supabase.co">
 <title>JustCalender</title>
 <style>
 :root{--bg:#f5efea;--sheet:#fff;--ink:#1d2a2c;--dim:#5f6d70;--line:#dcd6cc;--rule:#ece7df;--cell:#d8d0c4;--tile:#fdfbf8;--main:#0e7c86;--on:#fff;--soft:#d9eeee;--acc:#f26b5b;--accb:#fde3df;--ok:#18794e;--okb:#dcf2e6;--bad:#b3283b;--badb:#fbe2e5;--gold:#c98a00;--goldb:#fdf1d2;--shadow:0 1px 2px #1d2a2c12,0 6px 18px #1d2a2c10}
@@ -701,7 +701,19 @@ const pause=()=>net==="off"?15e3:Date.now()-aktiv>6e5?8e3:3e3;
 document.addEventListener("pointerdown",()=>aktiv=Date.now(),true);
 setInterval(()=>{if(!document.hidden&&!S.gone&&Date.now()-gefragt>=pause()-200)sync()},1000);
 setInterval(()=>{if(stale)refresh()},5000);
-document.addEventListener("visibilitychange",()=>{if(!document.hidden){if(day!==today()&&lastDay!==today()){sel=day=lastDay=today();mon=null}aktiv=Date.now();refresh();sync()}else if(Object.keys(S.dirty).length&&!S.gone)sync()}); // Beim Verlassen noch schnell abschicken
+// Um 0 Uhr springt die offene App auf den neuen Tag. Wer gerade einen anderen Tag ansieht, bleibt dort
+function neuerTag(){
+  const t=today();if(t===lastDay)return;
+  const ruhig=Date.now()-aktiv>6e4,a=document.activeElement;
+  if(ruhig||day===lastDay)day=t;
+  if(ruhig||sel===lastDay&&(!mon||mon.join()===monat(lastDay).join())){sel=t;mon=null}
+  lastDay=t;
+  if(ruhig&&a&&a.tagName==="SELECT")a.blur();
+  alarms();refresh();
+}
+const monat=n=>{const d=new Date(n*864e5);return [d.getUTCFullYear(),d.getUTCMonth()]};
+setInterval(()=>{if(!document.hidden)neuerTag()},1000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden){neuerTag();aktiv=Date.now();refresh();sync()}else if(Object.keys(S.dirty).length&&!S.gone)sync()}); // Beim Verlassen noch schnell abschicken
 
 /* ---------- Erinnerungen ---------- */
 let alT=0;
@@ -783,7 +795,7 @@ function vCal(){
   if(filter&&(kidMe()||!get(filter)))filter="";
   let h=head("Kalender")+`<p class="von">Mit Liebe gemacht von Laura, der besten Nichte der Welt</p><div class="tools"><div class="chips"><button class="chip ${mode==="month"?"on":""}" data-a="mode" data-id="month">Monat</button><button class="chip ${mode==="list"?"on":""}" data-a="mode" data-id="list">Nächste 30 Tage</button></div>`+(kidMe()?"":who())+"</div>";
   if(mode==="month"){
-    if(!mon){const d=new Date(sel*864e5);mon=[d.getUTCFullYear(),d.getUTCMonth()]}
+    if(!mon){mon=monat(sel)}
     const first=Date.UTC(mon[0],mon[1],1)/864e5,start=first-wday(first),t=today();
     h+=`<div class="cal2"><div><div class="mhead"><button class="ic" data-a="mon" data-id="-1" aria-label="Vorheriger Monat">${I("left")}</button><h2>${fmt(first,{month:"long",year:"numeric"})}</h2><button class="ic" data-a="mon" data-id="1" aria-label="Nächster Monat">${I("right")}</button></div><div class="grid" id="grid">${WD.map(d=>`<div class="wd">${d}</div>`).join("")}`;
     const last=Date.UTC(mon[0],mon[1]+1,0)/864e5,cells=Math.ceil((last-start+1)/7)*7;
