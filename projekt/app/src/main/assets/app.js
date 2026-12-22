@@ -76,12 +76,14 @@ function clean(o){
   const b=CLEAN[o.k](o);
   return b?{...h,...b}:null;
 }
-const fresh=()=>({v:2,me:"",fam:null,seq:0,items:{},dirty:{},local:false,wait:false,theme:"dark",ask:false,gone:false,sortI:"alt",sortL:"az",tries:[],seen:[],aufg:"liste",full:false});
+// Designs: Name, Grundfarbe hell, Grundfarbe dunkel (wie in index.html)
+const LOOKS={std:["Standard","#f5efea","#081b20"],meer:["Meer","#e6f5fb","#02213b"],nord:["Nordsee","#e8f1f6","#11202c"],stern:["Sterne & Mond","#f2edfb","#151039"]};
+const fresh=()=>({v:2,me:"",fam:null,seq:0,items:{},dirty:{},local:false,wait:false,theme:"dark",ask:false,gone:false,sortI:"alt",sortL:"az",tries:[],seen:[],aufg:"liste",full:false,look:"std"});
 function cleanState(d){
   const s=fresh();if(!d||typeof d!=="object"||d.demo)return s; // Beispieldaten aus Version 1.0 verwerfen
   for(const o of Object.values(d.items||{})){const c=clean(o);if(c)s.items[c.id]=c}
   for(const id in d.dirty||{})if(s.items[id])s.dirty[id]=1;
-  s.me=str(d.me,80);s.seq=int(d.seq,0,9e15,0);s.local=!!d.local;s.wait=!!d.wait;s.ask=!!d.ask;s.gone=!!d.gone;s.sortI=["alt","neu","az","za"].includes(d.sortI)?d.sortI:"alt";s.sortL=["az","za","offen"].includes(d.sortL)?d.sortL:"az";s.tries=Array.isArray(d.tries)?d.tries.filter(Number.isFinite).slice(-10):[];s.seen=ids(d.seen);s.aufg=d.aufg==="raster"?"raster":"liste";s.full=!!d.full;
+  s.me=str(d.me,80);s.seq=int(d.seq,0,9e15,0);s.local=!!d.local;s.wait=!!d.wait;s.ask=!!d.ask;s.gone=!!d.gone;s.sortI=["alt","neu","az","za"].includes(d.sortI)?d.sortI:"alt";s.sortL=["az","za","offen"].includes(d.sortL)?d.sortL:"az";s.tries=Array.isArray(d.tries)?d.tries.filter(Number.isFinite).slice(-10):[];s.seen=ids(d.seen);s.aufg=d.aufg==="raster"?"raster":"liste";s.full=!!d.full;s.look=Object.keys(LOOKS).includes(d.look)?d.look:"std";
   // Bis Version 1.1 war "auto" voreingestellt, seitdem ist es dunkel
   s.theme=["auto","light","dark"].includes(d.theme)&&!(d.v===1&&d.theme==="auto")?d.theme:"dark";
   if(d.fam&&typeof d.fam.code==="string")s.fam={code:str(d.fam.code,20),name:str(d.fam.name,60)};
@@ -368,18 +370,23 @@ const code=()=>S.fam.code.replace(/(.{4})(?=.)/g,"$1-");
 function vFam(){
   const me=S.me&&get(S.me);
   if(kidMe())return head("Familie")+`<div class="box row">${av(me,"l")}<div class="grow"><div class="b">${esc(me.name)}</div><div class="sm dim">${pl(points(me.id))}</div></div></div>
-  <h2>Für Eltern</h2><div class="list"><button class="item" data-a="safe">${B("lock","m")}<span class="grow b">Kindersicherung</span></button><button class="item" data-a="pickMe"><span class="grow b">Wer benutzt dieses Handy?</span></button>${geraet()}${NAT?`<button class="item" data-a="checkUpd"><span class="grow b">Nach neuer Version suchen</span></button>`:""}<button class="item" data-a="leave" style="color:var(--bad)"><span class="grow b">Familie auf diesem Gerät verlassen</span></button></div>
+  <h2>Für Eltern</h2><div class="list">${lookItem()}<button class="item" data-a="safe">${B("lock","m")}<span class="grow b">Kindersicherung</span></button><button class="item" data-a="pickMe"><span class="grow b">Wer benutzt dieses Handy?</span></button>${geraet()}${NAT?`<button class="item" data-a="checkUpd"><span class="grow b">Nach neuer Version suchen</span></button>`:""}<button class="item" data-a="leave" style="color:var(--bad)"><span class="grow b">Familie auf diesem Gerät verlassen</span></button></div>
   <p class="dim xs" style="text-align:center;margin-top:1rem">JustCalender ${esc(VERSION)}</p>`;
   return head("Familie")+`<div class="zwei"><div><h2 class="nurbreit">Personen</h2><div class="list">${members().map(m=>`<button class="item" data-a="editM" data-id="${m.id}">${av(m)}<span class="grow"><span class="b">${esc(m.name)}</span><br><span class="sm dim">${m.role==="k"?"Kind · "+pl(points(m.id)):"Elternteil"}</span></span>${I("edit")}</button>`).join("")}<button class="item b" style="color:var(--main)" data-a="editM">${I("plus")}Person hinzufügen</button></div>
   <h2>Gemeinsam nutzen</h2>${S.fam?`<div class="box"><p class="sm dim" style="margin-bottom:.6rem">Mit diesem Code treten andere Handys bei. Gib ihn nur deiner Familie, denn wer ihn hat, sieht und ändert alles.</p>${locked()?`<div class="btns"><button class="btn" data-a="showCode">${I("lock")}Code zeigen</button></div>`:`<div class="code">${esc(code())}</div><div class="btns"><button class="btn p" data-a="share">Code teilen</button><button class="btn" data-a="renameF">Name ändern</button></div>`}</div>`:`<div class="box"><p class="sm dim">Zurzeit liegen alle Daten nur auf diesem Handy.</p><div class="btns"><button class="btn p" data-a="newFam">Familie anlegen</button><button class="btn" data-a="joinFam">Beitreten</button></div></div>`}
   </div><div><h2>Dieses Gerät</h2><div class="list"><button class="item" data-a="pickMe"><span class="grow"><span class="b">Wer benutzt es?</span><br><span class="sm dim">Erinnerungen kommen nur für eigene Termine und Termine der ganzen Familie</span></span>${me?av(me):`<span class="dim">Alle</span>`}</button>
   <button class="item" data-a="safe">${B("lock","m")}<span class="grow"><span class="b">Kindersicherung</span><br><span class="sm dim">Was Kinder dürfen, Eltern-PIN und Warnungen</span></span><span class="dim">${pin()?"An":"Aus"}</span></button>
-  <div class="item"><span class="grow b">Aussehen</span><select id="theme" style="width:auto" aria-label="Aussehen">${[["dark","Dunkel"],["light","Hell"],["auto","Wie Handy"]].map(t=>`<option value="${t[0]}" ${S.theme===t[0]?"selected":""}>${t[1]}</option>`).join("")}</select></div>${geraet()}</div>
+  ${lookItem()}<div class="item"><span class="grow b">Hell oder dunkel</span><select id="theme" style="width:auto" aria-label="Hell oder dunkel">${[["dark","Dunkel"],["light","Hell"],["auto","Wie Handy"]].map(t=>`<option value="${t[0]}" ${S.theme===t[0]?"selected":""}>${t[1]}</option>`).join("")}</select></div>${geraet()}</div>
   <h2>Daten</h2><div class="list"><button class="item" data-a="backup"><span class="grow b">Sicherung speichern</span></button><button class="item" data-a="restore"><span class="grow b">Sicherung laden</span></button>${NAT?`<button class="item" data-a="checkUpd"><span class="grow b">Nach neuer Version suchen</span></button>`:""}<button class="item" data-a="leave" style="color:var(--bad)"><span class="grow b">${S.fam?"Familie auf diesem Gerät verlassen":"Alle Daten löschen"}</span></button></div></div></div>
   <p class="dim xs" style="text-align:center;margin-top:1rem">JustCalender ${esc(VERSION)}</p>`;
 }
 
+const lookItem=()=>`<button class="item" data-a="looks"><span class="grow"><span class="b">Design</span><br><span class="sm dim">${esc(LOOKS[S.look][0])}</span></span>${I("right")}</button>`;
 /* ---------- Fenster ---------- */
+function lookSheet(){
+  const d=isDark();
+  sheet("Design wählen",`<div class="looks">${Object.entries(LOOKS).map(([k,l])=>{const g=bilderVon(k,d);return `<button class="look ${S.look===k?"on":""}" data-a="look" data-id="${k}" aria-pressed="${S.look===k}" style="--lb:${l[d?2:1]};--lt:${d?"#fff":"#1d2a2c"};--ll:${g.tl};--lr:${g.tr};--lu:${g.tu}"><i></i><b>${esc(l[0])}</b>${S.look===k?I("check"):""}</button>`}).join("")}</div><p class="sm dim" style="margin-top:.8rem">Das Design gilt nur auf diesem Gerät. Auf jedem Gerät kann ein anderes eingestellt sein.</p>`);
+}
 let pickOk=false;
 function pickSheet(ok){pickOk=ok||!locked();sheet("Wer benutzt dieses Handy?",`<p class="sm dim" style="margin-bottom:.8rem">Auf Handys von Kindern und auf gemeinsamen Geräten braucht jede Änderung die Eltern-PIN.</p><div class="list">${members().map(m=>`<button class="item" data-a="me" data-id="${m.id}">${av(m)}<span class="grow"><span class="b">${esc(m.name)}</span><br><span class="sm dim">${m.role==="k"?"Kind":"Elternteil"}</span></span>${S.me===m.id?I("check"):""}</button>`).join("")}<button class="item" data-a="me" data-id=""><span class="grow b">Gemeinsames Gerät</span>${S.me?"":I("check")}</button></div>`)}
 function safeSheet(){
@@ -463,12 +470,13 @@ function pinPad(title,fn){PINF={title,fn,v:""};drawPin()}
 function drawPin(){sheet(PINF.title,`<div style="text-align:center">${B("lock","xl")}</div><div class="pin">${[0,1,2,3].map(i=>`<i class="${i<PINF.v.length?"f":""}"></i>`).join("")}</div><div class="keys">${[1,2,3,4,5,6,7,8,9].map(n=>`<button data-a="key" data-id="${n}">${n}</button>`).join("")}<span></span><button data-a="key" data-id="0">0</button><button data-a="key" data-id="x" aria-label="Zurück">⌫</button></div>`)}
 
 /* ---------- Aktionen ---------- */
-function wipe(){const {theme:t,aufg,full}=S;S=fresh();Object.assign(S,{theme:t,aufg,full});lastFull=0;net="ok";filter=kid=openList="";tab="cal"}
+function wipe(){const {theme:t,aufg,full,look}=S;S=fresh();Object.assign(S,{theme:t,aufg,full,look});lastFull=0;net="ok";filter=kid=openList="";tab="cal"}
 const A={
   close,yes(){const f=yes;close();f()},
   tab(d){tab=d.id;openList="";if(tab==="task")day=today();render();scrollTo(0,0)},
   sync(){lastFull=0;sync().then(()=>toast(S.gone?"Diese Familie gibt es nicht mehr.":net==="ok"?"Alles ist auf dem neuesten Stand.":"Keine Verbindung. Änderungen werden später übertragen."))},
   spr(){spruch(true)},
+  looks(){guard(lookSheet)},look(d){if(!LOOKS[d.id])return;S.look=d.id;save();theme();render();lookSheet()},
   aufg(d){S.aufg=d.id;save();render()},
   full(){
     if(NAT){S.full=!S.full;NAT.full(S.full);save();render();toast(S.full?"Vollbild an. Vom Rand wischen zeigt die Leisten kurz.":"Vollbild aus.")}
@@ -630,7 +638,19 @@ let tx=0,ty=0;
 document.addEventListener("touchstart",e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY},{passive:true});
 document.addEventListener("touchend",e=>{const g=e.target.closest&&e.target.closest("#grid"),dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;if(g&&Math.abs(dx)>60&&Math.abs(dx)>2*Math.abs(dy))A.mon({id:dx<0?1:-1})});
 const dark=matchMedia("(prefers-color-scheme:dark)");
-function theme(){const d=S.theme==="dark"||S.theme==="auto"&&dark.matches;document.documentElement.classList.toggle("dark",d);if(NAT)NAT.color(d,d?"#081b20":"#f5efea")}
+const isDark=()=>S.theme==="dark"||S.theme==="auto"&&dark.matches;
+// Hintergrundbilder eines Designs: t.. für Tablets, o./u. für Handys
+function bilderVon(k,d){
+  const v=n=>`var(--b-${n})`,h=d?"d":"h",t="t"+h;
+  if(k==="std")return {ol:v(h+"ol"),or:v(h+"or"),ul:v(h+"ul"),ur:v(h+"ur"),tl:v(t+"l"),tr:v(t+"r"),tu:v(t+"u")};
+  const p=k+"-"+h,l=v(p+"l"),r=v(p+"r");return {ol:l,or:r,tl:l,tr:r,tu:v(p+"u")};
+}
+function theme(){
+  const d=isDark(),r=document.documentElement,g=bilderVon(S.look,d);
+  r.classList.toggle("dark",d);if(S.look==="std")delete r.dataset.look;else r.dataset.look=S.look;
+  for(const n in g)r.style.setProperty("--g-"+n,g[n]);
+  if(NAT)NAT.color(d,LOOKS[S.look][d?2:1]);
+}
 dark.addEventListener("change",theme);
 window.jcBack=()=>{if(!$("#ov").hidden){close();return true}if(openList){A.closeL();return true}if(ready()&&tab!=="cal"){A.tab({id:"cal"});return true}return false};
 // Von einem Widget aus geöffnet. Ein offenes Fenster bleibt dabei stehen.

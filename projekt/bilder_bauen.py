@@ -35,7 +35,8 @@ for kurz, name in (('h', 'hintergrund-hell'), ('d', 'hintergrund-dunkel')):
         rein(kurz + ecke, t)
 
 # Tablet: obere Ecken und unten die Landschaft über die volle Breite, zur Mitte hin auslaufend
-for kurz, name in (('td', 'tablet-dunkel'), ('th', 'tablet-hell')):
+DESIGNS = [(f'{k}-{h[0]}', f'{k}-{h}') for k in ('meer', 'nord', 'stern') for h in ('dunkel', 'hell')]
+for kurz, name in [('td', 'tablet-dunkel'), ('th', 'tablet-hell')] + DESIGNS:
     i = auf(name).resize((1536, 1024), L)
     print(name, '#%02x%02x%02x' % i.convert('RGB').crop((400, 350, 1100, 650)).resize((1, 1), Image.BOX).getpixel((0, 0)))
     for ecke, kasten in (('l', (0, 0, 620, OBEN)), ('r', (1536 - 620, 0, 1536, OBEN))):
