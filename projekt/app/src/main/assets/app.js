@@ -408,7 +408,7 @@ function pickSheet(ok){pickOk=ok||!locked();sheet("Wer benutzt dieses Handy?",`<
 function safeSheet(){
   if(!pin())return newPin(safeSheet);
   const sw=(on,a,t,k)=>`<button class="item" data-a="${a}" data-k="${k||""}" role="switch" aria-checked="${!!on}"><span class="grow b">${t}</span><span class="sw ${on?"on":""}"></span></button>`,ws=isParent()?all("w").sort((a,b)=>b.t-a.t).slice(0,5):[];
-  sheet("Kindersicherung",`<p class="sm dim">Kinder sehen auf ihrem Handy nur, was für sie oder die ganze Familie ist, und können ihre heutigen Aufgaben selbst abhaken. Aufgaben anlegen, ändern oder löschen geht nur mit PIN. Tippe an, wer noch etwas ohne PIN darf:</p>${MAY.map(([k,t])=>{const none=!may()[k]&&!just(k).some(get);return `${lab(t)}<div class="chips w"><button class="chip ${none?"on":""}" data-a="perm" data-k="${k}" data-id="none" aria-pressed="${none}">Niemand</button><button class="chip ${may()[k]?"on":""}" data-a="perm" data-k="${k}" data-id="" aria-pressed="${!!may()[k]}">Alle</button>${kids().map(m=>{const on=!may()[k]&&just(k).includes(m.id);return `<button class="chip pc ${on?"on":""}" style="--c:${m.color}" data-a="perm" data-k="${k}" data-id="${m.id}" aria-pressed="${on}">${av(m)}${esc(m.name)}</button>`}).join("")}</div>`}).join("")}
+  sheet("Kindersicherung",`<p class="sm dim">Kinder sehen auf ihrem Handy nur, was für sie oder die ganze Familie ist. Aufgaben abhaken, Haken entfernen, anlegen, ändern oder löschen geht nur mit PIN. Tippe an, wer noch etwas ohne PIN darf:</p>${MAY.map(([k,t])=>{const none=!may()[k]&&!just(k).some(get);return `${lab(t)}<div class="chips w"><button class="chip ${none?"on":""}" data-a="perm" data-k="${k}" data-id="none" aria-pressed="${none}">Niemand</button><button class="chip ${may()[k]?"on":""}" data-a="perm" data-k="${k}" data-id="" aria-pressed="${!!may()[k]}">Alle</button>${kids().map(m=>{const on=!may()[k]&&just(k).includes(m.id);return `<button class="chip pc ${on?"on":""}" style="--c:${m.color}" data-a="perm" data-k="${k}" data-id="${m.id}" aria-pressed="${on}">${av(m)}${esc(m.name)}</button>`}).join("")}</div>`}).join("")}
   ${isParent()?`${lab("Dieses Handy")}<div class="list">${sw(S.ask,"askHere","Auch hier nach der PIN fragen")}</div>`:""}
   ${isParent()?`<div class="btns"><button class="btn" data-a="setPin">PIN ändern</button></div>`:""}
   ${isParent()?`${lab("Warnungen")}<p class="sm dim">Wird die PIN mehr als 5-mal in 10 Minuten falsch eingegeben, bekommen Eltern eine Nachricht. Das Kind sieht davon nichts.</p>${NAT&&!NAT.watch?`<p class="sm" style="margin-top:.5rem">Damit die Warnung auch bei geschlossener App kommt, installiere bitte einmal die neue APK.</p>`:""}${ws.length?`<div class="list" style="margin-top:.6rem">${ws.map(w=>`<div class="item sm"><span class="grow">${dShort(tNum(w.t))}: ${esc(w.text)}</span></div>`).join("")}</div>`:""}`:""}`);
@@ -453,7 +453,7 @@ const redraw=()=>DRAW[F.kind]();
 /* ---------- Kindersicherung ---------- */
 // Gesperrt sind Handys von Kindern und gemeinsame Geräte. Eltern-Handys nur, wenn sie es selbst einschalten.
 const MAY=[["cal","Termine eintragen und ändern"],["list","Listen bearbeiten"],["gift","Belohnungen einlösen"]];
-// Abhaken geht immer ohne PIN, siehe A.done. Aufgaben anlegen, ändern und löschen nie.
+// Aufgaben abhaken, Haken entfernen, anlegen, ändern und löschen geht für Kinder nie ohne PIN.
 // may gilt für alle Kinder und gemeinsame Geräte, just nur für einzelne Kinder
 const may=()=>{const c=get("cfg");return c?c.may:{}};
 const just=k=>{const c=get("cfg");return c&&c.just&&c.just[k]||[]};
@@ -529,9 +529,7 @@ const A={
     const t=get(d.id),id=doneId(d.id,d.kid,day);if(!t)return;
     if(day>today())return toast("Dieser Tag kommt erst noch.");
     const undo=()=>del(id),mark=()=>{put({id,k:"d",task:t.id,who:d.kid,day:iso(day),pts:t.pts,title:t.title,emoji:t.emoji});if(t.pts)toast("Super! +"+pl(t.pts))};
-    const f=get(id)?undo:mark;
-    // Ohne PIN geht nur Heutiges, auf dem eigenen Handy nur die eigenen Aufgaben
-    if(day===today()&&(!S.me||S.me===d.kid))f();else guard(f);
+    guard(get(id)?undo:mark);
   },
   editR(d){guard(()=>{const r=d.id&&get(d.id);form("r",r?{...r}:{title:"",emoji:"🎁",cost:50})})},
   delR(){const id=F.id;ask("Belohnung löschen?","Bereits eingelöste Belohnungen bleiben im Verlauf.","Löschen",()=>del(id),true)},
