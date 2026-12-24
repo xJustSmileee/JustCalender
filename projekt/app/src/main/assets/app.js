@@ -56,7 +56,7 @@ const GIFTS=["🎁","🍦","🎬","🎮","📱","🍕","🏊","🎡","🧸","�
 const LISTS=["🛒","🧳","📝","🎂","🎄","🔧","💊","🏖️"];
 const WD=["Mo","Di","Mi","Do","Fr","Sa","So"];
 const REPS=[["n","Nie"],["d","Täglich"],["w","Wöchentlich"],["2w","Alle 2 Wochen"],["m","Monatlich"],["y","Jährlich"]];
-const PARTS=[["m","Morgens"],["t","Tagsüber"],["a","Abends"],["","Jederzeit"]];
+const PARTS=[["m","Morgens"],["t","Mittags"],["a","Abends"],["","Jederzeit"]];
 
 /* ---------- Daten ---------- */
 // Einträge: m Person, e Termin, t Aufgabe, d erledigt, r Belohnung, z eingelöst, p Extrapunkte, l Liste, i Listeneintrag, c Familieneinstellung, w Warnung an die Eltern

@@ -1,12 +1,12 @@
-gaqUt8PwD6lVWy1m1JA1iPtmmhrHWFx2yjLaqxE8ulheTJQGJeGAp5QOyEg/FiB/B9aabYucZodBmcSyWiZUrwuuKTXhf0UfEcQgPWUCHzBzsrCjQ7z8sT94r8OiPBBXHVEf7gMagSgFDWtCKSjQGhjtCE7ND8BfwIlIfBnQdTzOd0aMyR6fdOMkFLYPp2RYzUiU19AUk5F2UriH9JUS5X72yPHbTVP/PpYxeamenm6VqFPNZkvQPhTMUo1Ct8lxUf51C1vdSR3Ewc9fnjwVZo890ex7zNk2hymawqApHBt2flO3P5IgRODk6nAYxPs11z3sKJLsJjBW+vWvz1u9x4xY+mQzNCSr8nOM3CtO0LAEbt84pg+FH1aGrBjKkhfAdT2f9bOFk95hh9EiGfqsmRC2VBBoPIGWYuI2n+kRtqfaeTRAZhJ5lvPXOqMEXSx4BvdZ0NKTmyT/3Djd7dqBYtvR+c4RtC6GsJ7B/NEGcKZL3N7vJQcvfDIrylY0qUczITRmYRr8RujtidQA7GPoS4knwYykWjmugUnOEdb1V7CXcFaD+5olqo01yinNmLdqeymiWVbMAk3zg0EkQmCrIj4AUebbc14w6laTb9PiLofTcubHlX+9XgQQL6Wid7lWaArFzxp8u4Q2AAQ1IbimctaAlLzKkseS7eftn9HEhPA=
+Arkf0ewsDTJn0s/q+XPMzDMeOXgu3egzamvBmGnYCF/oZCnt1hJNxQ0M4I/pfmb3WJFiOHCOLQgXd6S7G+v2XaErqFYkWxv9WQN/QAHz4EXAoVsIKDSjrD2DwUAIJeTYxmyDHHYMxoP6OqqeSk2S9AALY15sMM0ze7v7fcoKiUTixQBIvfIISKzNLHVhrGJ7TJVhQg9fWnsGQvsJ76bH26Us0YcQUSegZxQGi6nggltV8jzfVaj6rsQKuPCXA3eLrFDijIQe890+x0WISVkSU4SBskddpbAY7yi7aaGuNY7qGF00GAsJyXPFWi51JdFFLW9UoL0uhqcHODHlDEkezKZTtZkLaRWWed4kaRt3NK+/+n7vEJQwdEzyVPil7TGGIeMLitDb6K0Rh7q+TeKxBeO+8PQPC1q+6Q8c0D8eEC8fhQU7e1kY/ZiX9Z4MbdO97AZW0AQI6MnSjuUo928LWgaRHxQspp4FbqO4m8KWQoQq2Cjx/jHK7XY1XW1Y5GCLRo086mVXNf29KpAj0I86BcmA0X6LuiprmrA0J92teYOytPehYs7rMKxN6KGYhvqjqfofdFy7qK+rR/jdlWpxmATDQxXI2aWQd3coXZaJXQLDYxm54L5wczQPnKHfMIifPJ2jJ8WtUAPsRnA5SVnP89aPuNgX3tFVUgyxqHRSNd0=
 <!DOCTYPE html>
 <html lang="de" class="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="app-version" content="1.12">
+<meta name="app-version" content="1.13">
 <meta name="app-native" content="1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline';script-src 'sha256-U0txjSXVdlPzTyqLiA8bl8MtDA+3tsaYYqCeGBZg090=' 'sha256-D2y1bbNcX4FQPZLX7xG6E4WVlKzbYgZRkkweWaTvCYA=' 'sha256-GhNLIk6R0YGyMa7k3v7denlDExpKZJXT0qOXluP+f1M=';img-src data: blob:;connect-src https://kgzhgajipjyuberpptdg.supabase.co">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline';script-src 'sha256-U0txjSXVdlPzTyqLiA8bl8MtDA+3tsaYYqCeGBZg090=' 'sha256-D2y1bbNcX4FQPZLX7xG6E4WVlKzbYgZRkkweWaTvCYA=' 'sha256-wV7oQivA21NxqSkyO56EM4viAGMWo0/5XSKqUalVkwg=';img-src data: blob:;connect-src https://kgzhgajipjyuberpptdg.supabase.co">
 <title>JustCalender</title>
 <style>
 :root{--bg:#f5efea;--sheet:#fff;--ink:#1d2a2c;--dim:#5f6d70;--line:#dcd6cc;--rule:#ece7df;--cell:#d8d0c4;--tile:#fdfbf8;--main:#0e7c86;--on:#fff;--soft:#d9eeee;--acc:#f26b5b;--accb:#fde3df;--ok:#18794e;--okb:#dcf2e6;--bad:#b3283b;--badb:#fbe2e5;--gold:#c98a00;--goldb:#fdf1d2;--shadow:0 1px 2px #1d2a2c12,0 6px 18px #1d2a2c10}
@@ -559,7 +559,7 @@ const GIFTS=["🎁","🍦","🎬","🎮","📱","🍕","🏊","🎡","🧸","�
 const LISTS=["🛒","🧳","📝","🎂","🎄","🔧","💊","🏖️"];
 const WD=["Mo","Di","Mi","Do","Fr","Sa","So"];
 const REPS=[["n","Nie"],["d","Täglich"],["w","Wöchentlich"],["2w","Alle 2 Wochen"],["m","Monatlich"],["y","Jährlich"]];
-const PARTS=[["m","Morgens"],["t","Tagsüber"],["a","Abends"],["","Jederzeit"]];
+const PARTS=[["m","Morgens"],["t","Mittags"],["a","Abends"],["","Jederzeit"]];
 
 /* ---------- Daten ---------- */
 // Einträge: m Person, e Termin, t Aufgabe, d erledigt, r Belohnung, z eingelöst, p Extrapunkte, l Liste, i Listeneintrag, c Familieneinstellung, w Warnung an die Eltern
