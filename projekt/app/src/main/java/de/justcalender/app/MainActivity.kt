@@ -370,10 +370,19 @@ class MainActivity : Activity() {
         /** Merkt sich die nächsten Termin-Erinnerungen und stellt die Wecker. */
         @JavascriptInterface
         fun alarms(json: String) {
-            Reminder.store(this@MainActivity, json)
-            Reminder.schedule(this@MainActivity)
-            if (json.length > 2) fragen()
+            Speicher.warten()
+            // Kennt das Handy im Hintergrund schon neuere Termine als die App, zählen diese mit
+            if (!Widgets.erinnern(applicationContext, emptySet(), false)) {
+                Reminder.store(this@MainActivity, json)
+                Reminder.schedule(this@MainActivity)
+            }
+            Terminwache.planen(applicationContext)
+            if (json.length > 2 || Widgets.verbunden(applicationContext)) fragen()
         }
+
+        /** Zeigt der Oberfläche, dass auch bei geschlossener App nach Terminen geschaut wird. */
+        @JavascriptInterface
+        fun terminwache(): Boolean = true
 
         /** Bittet einmal um die Erlaubnis für Benachrichtigungen. */
         private fun fragen() {

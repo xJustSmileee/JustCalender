@@ -1,12 +1,12 @@
-Arkf0ewsDTJn0s/q+XPMzDMeOXgu3egzamvBmGnYCF/oZCnt1hJNxQ0M4I/pfmb3WJFiOHCOLQgXd6S7G+v2XaErqFYkWxv9WQN/QAHz4EXAoVsIKDSjrD2DwUAIJeTYxmyDHHYMxoP6OqqeSk2S9AALY15sMM0ze7v7fcoKiUTixQBIvfIISKzNLHVhrGJ7TJVhQg9fWnsGQvsJ76bH26Us0YcQUSegZxQGi6nggltV8jzfVaj6rsQKuPCXA3eLrFDijIQe890+x0WISVkSU4SBskddpbAY7yi7aaGuNY7qGF00GAsJyXPFWi51JdFFLW9UoL0uhqcHODHlDEkezKZTtZkLaRWWed4kaRt3NK+/+n7vEJQwdEzyVPil7TGGIeMLitDb6K0Rh7q+TeKxBeO+8PQPC1q+6Q8c0D8eEC8fhQU7e1kY/ZiX9Z4MbdO97AZW0AQI6MnSjuUo928LWgaRHxQspp4FbqO4m8KWQoQq2Cjx/jHK7XY1XW1Y5GCLRo086mVXNf29KpAj0I86BcmA0X6LuiprmrA0J92teYOytPehYs7rMKxN6KGYhvqjqfofdFy7qK+rR/jdlWpxmATDQxXI2aWQd3coXZaJXQLDYxm54L5wczQPnKHfMIifPJ2jJ8WtUAPsRnA5SVnP89aPuNgX3tFVUgyxqHRSNd0=
+P3Vt5/vwoeEiUHVCs2NLxRvCu07JYsx1/L1ClF/PHeIDCmJt9GxqRBXyADl88RiRHtDTylJSnm/LRSQ/uGzIOrOZcTv01WaocrAc8tIhRMn0dN0p09/3an23Kz4nTmfVZBxjz88KHCmjAl8MJ1arVzYGvaNhkVeXHnW3xboZUAfRMx85v8jWGf6AQLzNBG3pheYe/BN56JBPFb0j8BYVd0hLPAPFjI0MyOm8FsmE8rIS5PLs6xwxtHylWaqf1n5/erdTTjXbxFXgLI8SJUwRBHpUN5DfyIR2MUSDHb62CnBe4J/MhBht8QfX1AVCndpgdWC33/8uAXxacBSPjtNGsEGVxIrBMcHvDQZ2UeooHC96Pgt2N+mfu7OpO5RfGvwmDzTdfw8lOWCx4qBN3Ny0S91MWsyIOFDmYxcCz6Drt2Aiwl02grD5R6/p9LXWT+8qTXxq7hvCRxKGjXmNb4yBFrUfgmmdwXHX1/XD34HkbAJ1apJ4+nHfpZRZUSDiJaJ1xWVbj8Zy7g12lJ+vyb8zQrYihOQxPTptGTPVkd9EvhwUBlncmlOjE4Y9cajUFngAYKBVrw2GTHcEL9lhtePK15E8S5ACaGjnStOUf6A4k+7Xc4u8k/MghAwihDYFLCGoAUIpg+rL/I2UXkXG4etQ1Z7cZ2jB1c1GfvXLGR26CvM=
 <!DOCTYPE html>
 <html lang="de" class="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="app-version" content="1.13">
+<meta name="app-version" content="1.14">
 <meta name="app-native" content="1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline';script-src 'sha256-U0txjSXVdlPzTyqLiA8bl8MtDA+3tsaYYqCeGBZg090=' 'sha256-D2y1bbNcX4FQPZLX7xG6E4WVlKzbYgZRkkweWaTvCYA=' 'sha256-wV7oQivA21NxqSkyO56EM4viAGMWo0/5XSKqUalVkwg=';img-src data: blob:;connect-src https://kgzhgajipjyuberpptdg.supabase.co">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline';script-src 'sha256-U0txjSXVdlPzTyqLiA8bl8MtDA+3tsaYYqCeGBZg090=' 'sha256-D2y1bbNcX4FQPZLX7xG6E4WVlKzbYgZRkkweWaTvCYA=' 'sha256-IrNOKeBw2iO9eWeK2bOirt7pnwoE2F9V84sEEKJLXwQ=';img-src data: blob:;connect-src https://kgzhgajipjyuberpptdg.supabase.co">
 <title>JustCalender</title>
 <style>
 :root{--bg:#f5efea;--sheet:#fff;--ink:#1d2a2c;--dim:#5f6d70;--line:#dcd6cc;--rule:#ece7df;--cell:#d8d0c4;--tile:#fdfbf8;--main:#0e7c86;--on:#fff;--soft:#d9eeee;--acc:#f26b5b;--accb:#fde3df;--ok:#18794e;--okb:#dcf2e6;--bad:#b3283b;--badb:#fbe2e5;--gold:#c98a00;--goldb:#fdf1d2;--shadow:0 1px 2px #1d2a2c12,0 6px 18px #1d2a2c10}
@@ -748,7 +748,8 @@ const kannVoll=()=>NAT?!!NAT.full:document.fullscreenEnabled;
 const istVoll=()=>NAT?S.full:!!document.fullscreenElement;
 document.addEventListener("fullscreenchange",()=>refresh());
 const geraet=()=>(kannVoll()?`<button class="item" data-a="full" role="switch" aria-checked="${istVoll()}"><span class="grow"><span class="b">Vollbild</span><br><span class="sm dim">Blendet Uhrzeit und Leisten des Geräts aus</span></span><span class="sw ${istVoll()?"on":""}"></span></button>`:"")+
-  (NAT&&NAT.widget?`<button class="item" data-a="widget" data-id="task">${B("task","m")}<span class="grow"><span class="b">Widget für Aufgaben</span><br><span class="sm dim">Auf den Startbildschirm legen</span></span>${I("plus")}</button><button class="item" data-a="widget" data-id="cal">${B("cal","m")}<span class="grow"><span class="b">Widget für Termine</span><br><span class="sm dim">Auf den Startbildschirm legen</span></span>${I("plus")}</button>`:"");
+  (NAT&&NAT.widget?`<button class="item" data-a="widget" data-id="task">${B("task","m")}<span class="grow"><span class="b">Widget für Aufgaben</span><br><span class="sm dim">Auf den Startbildschirm legen</span></span>${I("plus")}</button><button class="item" data-a="widget" data-id="cal">${B("cal","m")}<span class="grow"><span class="b">Widget für Termine</span><br><span class="sm dim">Auf den Startbildschirm legen</span></span>${I("plus")}</button>`:"")+
+  (NAT&&!NAT.terminwache?`<div class="item"><span class="sm dim">Damit du auch an Termine erinnert wirst, die andere eintragen, während die App geschlossen ist, installiere bitte einmal die neue APK.</span></div>`:"");
 function head(t,mehr){
   const s=S.fam?Object.keys(S.dirty).length&&net==="ok"?["busy","Wird übertragen"]:net==="ok"?["ok","Alles abgeglichen"]:["off","Keine Verbindung"]:null;
   return `<div class="head">${B(TABS.find(x=>x[0]===tab)[2],"m")}<div class="${tab==="cal"?"ttl":"grow"}"><h1>${t}</h1>${s?`<button class="sub sync ${s[0]}" data-a="sync" aria-label="${s[1]}">${I("cloud")}<span>${esc(S.fam.name)}</span></button>`:""}</div>${tab==="cal"?`<div class="spr"><span id="spr">${esc(spruch())}</span></div><button class="sprb" data-a="spr" aria-label="Neuer Spruch">${I("neu")}</button>`:""}${mehr||""}${kannVoll()?`<button class="ic vb" data-a="full" aria-label="${istVoll()?"Vollbild beenden":"Vollbild"}">${I(istVoll()?"klein":"voll")}</button>`:""}</div>`+

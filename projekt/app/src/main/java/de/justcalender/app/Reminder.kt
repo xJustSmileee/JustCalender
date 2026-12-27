@@ -88,6 +88,9 @@ class ReminderReceiver : BroadcastReceiver() {
         Reminder.show(c)
         Reminder.schedule(c)
         // Datum, Uhrzeit oder App-Version haben sich geändert
-        if (i.action != Reminder.ACTION) Widgets.auffrischen(c)
+        if (i.action != Reminder.ACTION) {
+            Widgets.auffrischen(c)
+            Terminwache.planen(c)
+        }
     }
 }

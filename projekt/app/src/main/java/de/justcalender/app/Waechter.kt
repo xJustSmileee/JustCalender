@@ -105,13 +105,32 @@ object Warnung {
     }
 }
 
+/** Schaut etwa alle 15 Minuten nach neuen Terminen, damit Erinnerungen auch bei geschlossener App stimmen. */
+object Terminwache {
+    const val JOB = 10
+    private const val ABSTAND = 900000L
+
+    fun planen(c: Context) {
+        val js = c.getSystemService(JobScheduler::class.java)
+        if (!Widgets.verbunden(c)) return js.cancel(JOB)
+        if (js.getPendingJob(JOB) != null) return
+        js.schedule(
+            JobInfo.Builder(JOB, ComponentName(c, Waechter::class.java))
+                .setPeriodic(ABSTAND)
+                .setRequiredNetworkType(JobInfo.NETWORK_TYPE_ANY)
+                .setPersisted(true)
+                .build()
+        )
+    }
+}
+
 class Waechter : JobService() {
     override fun onStartJob(params: JobParameters): Boolean {
         val widget = Widgets.gehoert(params.jobId)
         if (widget) Widgets.naechster(applicationContext, params.jobId)
         Thread {
             try {
-                if (widget) Widgets.holen(applicationContext) else Warnung.pruefen(applicationContext)
+                if (widget || params.jobId == Terminwache.JOB) Widgets.holen(applicationContext) else Warnung.pruefen(applicationContext)
             } finally {
                 jobFinished(params, false)
             }

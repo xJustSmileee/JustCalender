@@ -4,15 +4,18 @@ import org.json.JSONArray
 import org.json.JSONObject
 import java.text.Collator
 import java.time.LocalDate
+import java.time.LocalTime
+import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
-/** Was in den Widgets steht. Rechnet genauso wie app.js (occ, eventsOn, tasksOn). */
+/** Was in den Widgets steht. Dazu die Termin-Erinnerungen. Rechnet genauso wie app.js (occ, eventsOn, tasksOn, alarms). */
 object WidgetDaten {
     /** [fertig] ist nur bei Aufgaben gesetzt, [farbe] ist leer oder #rrggbb. */
     class Zeile(val kopf: Boolean, val text: String, val neben: String, val farbe: String, val fertig: Boolean?)
 
     private val TEILE = listOf("m", "t", "a", "")
+    private val UHRZEIT = Regex("([01]\\d|2[0-3]):[0-5]\\d")
     private const val HAUPTFARBE = "#0e8f7e"
 
     fun datum(tag: Long, muster: String): String =
@@ -78,6 +81,39 @@ object WidgetDaten {
         }
         return out
     }
+
+    /**
+     * Die nächsten Erinnerungen, wie alarms() in app.js. [neu] sind Termine, die gerade erst von einem anderen
+     * Handy kamen: Ist ihre Erinnerungszeit schon vorbei, der Termin aber noch nicht, wird sofort erinnert.
+     */
+    fun erinnerungen(m: Map<String, JSONObject>, me: String, jetzt: Long, zone: ZoneId, neu: Set<String>): JSONArray {
+        val heute = java.time.Instant.ofEpochMilli(jetzt).atZone(zone).toLocalDate().toEpochDay()
+        val ordnung = Collator.getInstance(Locale.GERMAN)
+        val termine = alle(m, "e").filter { e -> e.optInt("rem", -1) >= 0 && liste(e, "who").let { me.isEmpty() || it.isEmpty() || me in it } }
+        val out = ArrayList<Pair<Long, JSONObject>>()
+        for (n in heute..heute + 21) {
+            val l = termine.filter { start(it, n) == n }.sortedWith(
+                compareBy<JSONObject> { if (ganztags(it)) 0 else 1 }.thenBy { it.optString("start") }
+                    .thenComparator { a, b -> ordnung.compare(a.optString("title"), b.optString("title")) }
+            )
+            for (e in l) {
+                val ganz = ganztags(e)
+                val uhr = if (ganz) "08:00" else e.optString("start")
+                val beginn = LocalDate.ofEpochDay(n).atTime(LocalTime.parse(uhr)).atZone(zone).toInstant().toEpochMilli()
+                var t = beginn - minOf(20160, e.optInt("rem")) * 60000L
+                if (t <= jetzt && beginn > jetzt && e.optString("id") in neu) t = jetzt
+                else if (t <= jetzt) continue
+                val ort = e.optString("place")
+                val text = datum(n, "EE, d. MMM") + (if (ganz) "" else ", $uhr Uhr") + (if (ort.isEmpty()) "" else " · $ort")
+                out.add(Pair(t, JSONObject().put("t", t).put("title", e.optString("title").ifEmpty { "Termin" }).put("text", text)))
+            }
+        }
+        val a = JSONArray()
+        out.sortedBy { it.first }.take(50).forEach { a.put(it.second) }
+        return a
+    }
+
+    private fun ganztags(e: JSONObject) = e.optBoolean("allDay") || !UHRZEIT.matches(e.optString("start"))
 
     private fun alle(m: Map<String, JSONObject>, art: String) =
         m.values.filter { it.optString("k") == art && !it.optBoolean("x") }

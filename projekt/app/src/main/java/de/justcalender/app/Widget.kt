@@ -43,6 +43,7 @@ object Widgets {
     private const val JOB2 = 9
     private const val ABSTAND = 300000L
     private var zuletzt = ""
+    private val netz = Any()
 
     private fun klasse(art: String) = if (art == "task") AufgabenWidget::class.java else TermineWidget::class.java
 
@@ -88,15 +89,28 @@ object Widgets {
         tmp.renameTo(File(c.filesDir, "widget.json"))
     }
 
-    /** Holt Neues von den anderen Handys. Die Daten der App bleiben dabei unberührt. */
-    fun holen(c: Context) {
-        if (!vorhanden(c)) return planen(c)
+    /**
+     * Holt Neues von den anderen Handys, für die Widgets und die Termin-Erinnerungen.
+     * Die Daten der App bleiben dabei unberührt.
+     */
+    fun holen(c: Context) = synchronized(netz) {
+        try {
+            abholen(c)
+        } finally {
+            // Hält auch den Auftrag für die Widgets am Laufen
+            auffrischen(c)
+        }
+    }
+
+    private fun abholen(c: Context) {
         val d = daten(c) ?: return
         val code = code(d)
         if (code.isEmpty() || d.optBoolean("gone") || d.optBoolean("wait")) return
         val w = frisch(c, d) ?: JSONObject().put("code", code).put("seq", d.optLong("seq")).put("items", JSONObject())
         val items = w.optJSONObject("items") ?: return
         var neu = false
+        val termine = HashSet<String>()
+        val eigene = d.optJSONObject("items")
         for (runde in 1..20) {
             val frage = JSONObject().put("p_code", code).put("p_since", w.optLong("seq")).put("p_items", JSONArray())
             val (status, text) = Sync.senden("jc_sync", frage.toString())
@@ -109,15 +123,37 @@ object Widgets {
             val l = antwort.optJSONArray("items") ?: break
             for (i in 0 until l.length()) {
                 val o = l.optJSONObject(i) ?: continue
-                if (o.optString("k") in setOf("m", "e", "t", "d")) items.put(o.optString("id"), o)
+                if (o.optString("k") !in setOf("m", "e", "t", "d")) continue
+                val id = o.optString("id")
+                items.put(id, o)
+                // Was dieses Handy selbst eingetragen hat, ist nicht neu
+                val alt = eigene?.optJSONObject(id)
+                if (o.optString("k") == "e" && (alt == null || o.optLong("u") > alt.optLong("u"))) termine.add(id)
             }
             if (antwort.optLong("seq") > w.optLong("seq")) neu = true
             w.put("seq", maxOf(w.optLong("seq"), antwort.optLong("seq")))
             if (!antwort.optBoolean("more")) break
         }
         if (neu) merken(c, w)
-        auffrischen(c)
+        erinnern(c, termine, true)
     }
+
+    /**
+     * Stellt die Erinnerungen der nächsten drei Wochen neu, samt allem, was im Hintergrund geholt wurde.
+     * Ohne [immer] nur, wenn das neuer ist als der Stand der App. Sonst falsch, dann gilt die Liste der App.
+     */
+    fun erinnern(c: Context, neu: Set<String>, immer: Boolean): Boolean {
+        val d = daten(c) ?: return false
+        val items = frisch(c, d)?.optJSONObject("items")
+        if (items == null && !immer) return false
+        val m = WidgetDaten.zusammen(d, items)
+        Reminder.store(c, WidgetDaten.erinnerungen(m, d.optString("me"), System.currentTimeMillis(), ZoneId.systemDefault(), neu).toString())
+        Reminder.schedule(c)
+        return true
+    }
+
+    /** Hat dieses Gerät eine Familie, mit der es sich abgleicht? */
+    fun verbunden(c: Context): Boolean = daten(c).let { code(it).isNotEmpty() && it?.optBoolean("gone") != true }
 
     fun zeilen(c: Context, art: String): List<WidgetDaten.Zeile> {
         val d = daten(c) ?: return emptyList()
@@ -214,7 +250,6 @@ object Widgets {
             js.cancel(JOB)
             js.cancel(JOB2)
             am.cancel(pi)
-            File(c.filesDir, "widget.json").delete()
             return
         }
         // Bis Version 1.4 lief ein fester 15-Minuten-Auftrag
